@@ -15,6 +15,7 @@
 #include "RecoTracker/MkFitAlpaka/interface/es/ESConfig.h"
 #include "RecoTracker/MkFitAlpaka/interface/es/ESLayouts.h"
 #include "RecoTracker/MkFitAlpaka/interface/es/ESView.h"
+#include "RecoTracker/MkFitAlpaka/interface/v2p2/V2p2Params.h"
 #include "RecoTracker/MkFitCore/interface/binnor.h"
 #include "RecoTracker/MkFitCore/interface/Hit.h"
 #include "RecoTracker/MkFitCore/interface/SteeringParams.h"

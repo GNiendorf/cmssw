@@ -10,6 +10,7 @@
 #include "FWCore/Utilities/interface/Exception.h"
 #include "RecoTracker/MkFitAlpaka/interface/es/ESConfig.h"
 #include "RecoTracker/MkFitAlpaka/interface/es/ESView.h"
+#include "RecoTracker/MkFitAlpaka/interface/v2p2/V2p2Params.h"
 #include "RecoTracker/MkFitCore/interface/Config.h"
 #include "RecoTracker/MkFitCore/interface/IterationConfig.h"
 #include "RecoTracker/MkFitCore/interface/PropagationConfig.h"

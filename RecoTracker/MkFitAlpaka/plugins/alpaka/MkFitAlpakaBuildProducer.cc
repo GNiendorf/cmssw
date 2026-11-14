@@ -51,6 +51,7 @@
 #include "RecoTracker/MkFitAlpaka/interface/es/ESView.h"
 #include "RecoTracker/MkFitAlpaka/interface/seeds/SeedSoA.h"
 #include "RecoTracker/MkFitAlpaka/interface/StatusProduct.h"
+#include "RecoTracker/MkFitAlpaka/interface/v2p2/V2p2SoA.h"
 #include "RecoTracker/MkFitAlpaka/src/alpaka/bkfit/BkFitTypes.h"
 #include "RecoTracker/MkFitAlpaka/src/alpaka/prop/PropagationFlags.h"
 #include "RecoTracker/MkFitAlpaka/src/alpaka/select/SelectSoA.h"
