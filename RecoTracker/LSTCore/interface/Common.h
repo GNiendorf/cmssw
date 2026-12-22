@@ -84,6 +84,7 @@ namespace lst {
     static constexpr int kLayers = 3, kHits = 6;
     using ArrayU8xLayers = edm::StdArray<uint8_t, kLayers>;
     using ArrayU16xLayers = edm::StdArray<uint16_t, kLayers>;
+    using ArrayFxLayers = edm::StdArray<float, kLayers>;
     using ArrayUxHits = edm::StdArray<unsigned int, kHits>;
   };
   struct Params_pT3 {

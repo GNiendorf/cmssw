@@ -103,6 +103,12 @@ namespace ALPAKA_ACCELERATOR_NAMESPACE::lst {
       HOST_DEVICE_CONSTANT float kZ_max = 224.149505f;
       HOST_DEVICE_CONSTANT float kR_max = 98.932365f;
       HOST_DEVICE_CONSTANT unsigned int kOutputFeatures = 3;
+      // Extra DNN inputs computed from the candidate's MDs
+      struct ExtraFeatures {
+        float mdDirW[3];   // MD direction log-likelihood of each MD
+        float rzResidual;  // z of the middle MD relative to the r-z line through the other two (positive: away from 0)
+        float nMDMod[3];   // MDs in the module of each MD
+      };
       HOST_DEVICE_CONSTANT float kWp_prompt[kPtBins][kEtaBins] = {
           {0.4957f, 0.5052f, 0.5201f, 0.5340f, 0.4275f, 0.4708f, 0.4890f, 0.4932f, 0.5400f, 0.5449f},
           {0.0302f, 0.0415f, 0.0994f, 0.1791f, 0.1960f, 0.2467f, 0.3227f, 0.3242f, 0.2367f, 0.2187f}};

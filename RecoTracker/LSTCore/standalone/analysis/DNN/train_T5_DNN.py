@@ -171,6 +171,11 @@ def main(spec=None):
     ap.add_argument("--groups", default=",".join(spec.GROUPS), help="feature groups to use")
     ap.add_argument("--vxy-split", type=float, default=1.0, help="displaced iff true and sim vxy >= this [cm]")
     ap.add_argument("--no-tier", action="store_true", help="disable the x8/x16 displaced tiers on the ref sample")
+    ap.add_argument("--natural-weights", action="store_true", help="keep the class ratio of each sample (trues weight 1)")
+    ap.add_argument("--min-true-pt", type=float, default=0.0,
+                    help="drop true rows of particles below this pT [GeV] (needs the sim_pt branch)")
+    ap.add_argument("--select", choices=["auc", "loss"], default="auc",
+                    help="model selection: smallest AUC over the samples, or the weighted val loss of the ref sample")
     ap.add_argument("--epochs", type=int, default=300)
     ap.add_argument("--lr", type=float, default=3e-3)
     ap.add_argument("--lr-min", type=float, default=1e-5)
@@ -213,6 +218,10 @@ def main(spec=None):
         good = np.isfinite(Xm).all(axis=1)
         if (~good).any():
             log(f"  {nm}: dropping {(~good).sum()} rows with non-finite inputs")
+        if a.min_true_pt > 0:
+            low = true & (f[P + "sim_pt"] < a.min_true_pt)
+            log(f"  {nm}: dropping {low.sum()} true rows below {a.min_true_pt} GeV")
+            good &= ~low
         ev = np.unique(evt)
         perm = rng.permutation(ev)
         ntr, nva = int(0.6 * len(ev)), int(0.2 * len(ev))
@@ -231,7 +240,8 @@ def main(spec=None):
         w = np.ones(len(s["y"]), np.float64)
         if nm not in a.flat:
             nf, nt = (s["y"][tr] == 0).sum(), (s["y"][tr] > 0).sum()
-            w[s["y"] > 0] = nf / max(nt, 1)
+            if not a.natural_weights:
+                w[s["y"] > 0] = nf / max(nt, 1)
             if nm == a.ref and not a.no_tier:
                 d = s["y"] == 2
                 w[d & (s["vxy"] < 5.0)] *= 8.0
@@ -268,6 +278,7 @@ def main(spec=None):
     wtr = wtr / wtr.mean()
     VA = {nm: (T_(((S[nm]["X"][S[nm]["part"] == 1] - mu) / sd).astype(np.float32)).to(dev),
                T_(S[nm]["y"][S[nm]["part"] == 1]).to(dev)) for nm in S}
+    wva = T_(W[a.ref][S[a.ref]["part"] == 1].astype(np.float32)).to(dev)
     log(f"train rows {len(ytr)}; val rows " + ", ".join(f"{k} {len(v[1])}" for k, v in VA.items()))
 
     model = torch.nn.Sequential(torch.nn.Linear(len(names), a.hidden), torch.nn.ReLU(),
@@ -300,7 +311,13 @@ def main(spec=None):
         mP, mD = (yv == 1) | (yv == 0), (yv == 2) | (yv == 0)
         return auc(zp[mP], yv[mP] == 1), auc(zd[mD], yv[mD] == 2)
 
+    @torch.no_grad()
+    def val_loss():
+        return float((ce(model(VA[a.ref][0]), VA[a.ref][1]) * wva).double().sum() / wva.double().sum())
+
     def selector(res):
+        if a.select == "loss":
+            return -val_loss()
         vals = []
         for nm, (aP, aD) in res.items():
             c = torch.bincount(VA[nm][1], minlength=3)
@@ -308,7 +325,7 @@ def main(spec=None):
                 vals += [aP, aD]
         return min(vals) if vals else float("nan")
 
-    best, best_state, best_ep, hist = -1.0, None, -1, []
+    best, best_state, best_ep, hist = -math.inf, None, -1, []
     n = len(ytr)
     for ep in range(a.epochs):
         model.train()

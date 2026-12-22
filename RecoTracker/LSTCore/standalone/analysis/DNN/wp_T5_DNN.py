@@ -74,6 +74,31 @@ def write_md(res, path, title, cut_text, keys):
     open(path, "w").write("\n".join(L) + "\n")
 
 
+def write_header(ck, path, obj):
+    """Weights header <obj>NeuralNetworkWeights.h with the standardisation folded into layer 1:
+    W1 (x - mu) / sd + b1 = (W1 / sd) x + (b1 - W1 mu / sd)."""
+    sdict, mu, sd = ck["state_dict"], np.array(ck["mean"]), np.array(ck["std"])
+    W1, b1 = np.array(sdict["0.weight"].double().tolist()), np.array(sdict["0.bias"].double().tolist())
+    L = [(W1 / sd, b1 - (W1 * (mu / sd)).sum(axis=1))] + \
+        [(np.array(sdict[f"{i}.weight"].double().tolist()), np.array(sdict[f"{i}.bias"].double().tolist()))
+         for i in (2, 4)]
+
+    def carr(v):
+        return ", ".join(f"{x:.8g}f" for x in v)
+    nin, nh = len(ck["feature_names"]), ck["arch"][1]
+    guard, ns = f"RecoTracker_LSTCore_src_alpaka_{obj}NeuralNetworkWeights_h", f"{obj.lower()}dnn"
+    out = [f"#ifndef {guard}", f"#define {guard}", "", "#include <alpaka/alpaka.hpp>", "",
+           "#include \"FWCore/Utilities/interface/HostDeviceConstant.h\"", "",
+           f"namespace ALPAKA_ACCELERATOR_NAMESPACE::lst::dnn::{ns} {{"]
+    for nmL, (W, b), (i, o) in zip(("layer1", "layer2", "output_layer"), L, ((nin, nh), (nh, nh), (nh, 3))):
+        out.append(f"  HOST_DEVICE_CONSTANT float bias_{nmL}[{o}] = {{{carr(b)}}};")
+        out.append(f"  HOST_DEVICE_CONSTANT float wgtT_{nmL}[{i}][{o}] = {{")
+        out += [f"      {{{carr(row)}}}," for row in W.T]
+        out.append("  };")
+    out += [f"}}  // namespace ALPAKA_ACCELERATOR_NAMESPACE::lst::dnn::{ns}", "", "#endif", ""]
+    open(path, "w").write("\n".join(out))
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--model", required=True)
@@ -133,28 +158,8 @@ def main():
         write_md(res, a.md, "T5 DNN working points", "Cut: pass = 1 - P(fake) > kWp[pt][eta]; a table with retention r keeps the fraction r of fully matched (pMatched > 0.95, i.e. all 10 hits from one simulated particle) T5s per bin. The fake column uses the standard 75% matching (t5_isFake).", [str(float(r)) for r in a.retention])
         print("wrote", a.md)
     if a.export:
-        sdict = ck["state_dict"]
-        W1, b1 = np.array(sdict["0.weight"].double().tolist()), np.array(sdict["0.bias"].double().tolist())
-        # fold the standardisation: W1 (x - mu) / sd + b1 = (W1 / sd) x + (b1 - W1 mu / sd)
-        L = [(W1 / sd, b1 - (W1 * (mu / sd)).sum(axis=1))] + \
-            [(np.array(sdict[f"{i}.weight"].double().tolist()), np.array(sdict[f"{i}.bias"].double().tolist()))
-             for i in (2, 4)]
-
-        def carr(v):
-            return ", ".join(f"{x:.8g}f" for x in v)
-        nin, nh = len(names), ck["arch"][1]
-        out = ["#ifndef RecoTracker_LSTCore_src_alpaka_T5NeuralNetworkWeights_h",
-               "#define RecoTracker_LSTCore_src_alpaka_T5NeuralNetworkWeights_h", "", "#include <alpaka/alpaka.hpp>", "",
-               "#include \"FWCore/Utilities/interface/HostDeviceConstant.h\"", "",
-               "namespace ALPAKA_ACCELERATOR_NAMESPACE::lst::dnn::t5dnn {"]
-        for nmL, (W, b), (i, o) in zip(("layer1", "layer2", "output_layer"), L, ((nin, nh), (nh, nh), (nh, 3))):
-            out.append(f"  HOST_DEVICE_CONSTANT float bias_{nmL}[{o}] = {{{carr(b)}}};")
-            out.append(f"  HOST_DEVICE_CONSTANT float wgtT_{nmL}[{i}][{o}] = {{")
-            out += [f"      {{{carr(row)}}}," for row in W.T]
-            out.append("  };")
-        out += ["}  // namespace ALPAKA_ACCELERATOR_NAMESPACE::lst::dnn::t5dnn", "", "#endif", ""]
         base = os.path.splitext(a.out)[0]
-        open(base + "_T5NeuralNetworkWeights.h", "w").write("\n".join(out))
+        write_header(ck, base + "_T5NeuralNetworkWeights.h", "T5")
         t = tabs[a.export]["wp"]
         rows = ",\n          ".join("{" + ", ".join(f"{x:.4f}f" for x in t[i]) + "}" for i in range(2))
         open(base + "_kWp.h", "w").write(

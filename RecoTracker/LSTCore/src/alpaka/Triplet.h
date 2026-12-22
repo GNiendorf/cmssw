@@ -96,6 +96,7 @@ namespace ALPAKA_ACCELERATOR_NAMESPACE::lst {
                                                          float circleCenterX,
                                                          float circleCenterY,
                                                          unsigned int tripletIndex,
+                                                         const dnn::t3dnn::ExtraFeatures& t3Feat,
                                                          float (&t3Scores)[dnn::t3dnn::kOutputFeatures],
                                                          short charge,
                                                          uint8_t flags) {
@@ -110,6 +111,11 @@ namespace ALPAKA_ACCELERATOR_NAMESPACE::lst {
 #ifdef CUT_VALUE_DEBUG
     triplets.betaIn()[tripletIndex] = __F2H(betaIn);
     triplets.betaInCut()[tripletIndex] = betaInCut;
+    for (int i = 0; i < Params_T3::kLayers; ++i) {
+      triplets.mdDirW()[tripletIndex][i] = t3Feat.mdDirW[i];
+      triplets.nMDMod()[tripletIndex][i] = t3Feat.nMDMod[i];
+    }
+    triplets.rzResidual()[tripletIndex] = t3Feat.rzResidual;
 #endif
 
     triplets.fakeScore()[tripletIndex] = t3Scores[0];
@@ -478,10 +484,44 @@ namespace ALPAKA_ACCELERATOR_NAMESPACE::lst {
                             cutScale);
   }
 
+  // T3 DNN inputs beyond the anchor hits, on the circle through the three anchors.
+  template <alpaka::concepts::Acc TAcc>
+  ALPAKA_FN_ACC ALPAKA_FN_INLINE dnn::t3dnn::ExtraFeatures computeT3DnnFeatures(
+      TAcc const& acc,
+      ModulesConst modules,
+      MiniDoubletsConst mds,
+      MiniDoubletsOccupancyConst mdOccupancy,
+      const T3HitCoords& hits,
+      const uint16_t (&lm)[Params_T3::kLayers],
+      const unsigned int (&md)[Params_T3::kLayers],
+      const float cx,
+      const float cy) {
+    const float chx = hits.x3 - hits.x1, chy = hits.y3 - hits.y1;
+    const float chord = alpaka::math::sqrt(acc, chx * chx + chy * chy);
+    const float chordIn =
+        alpaka::math::sqrt(acc, (hits.x2 - hits.x1) * (hits.x2 - hits.x1) + (hits.y2 - hits.y1) * (hits.y2 - hits.y1));
+    const float radiusAtFirstAnchor =
+        alpaka::math::sqrt(acc, (hits.x1 - cx) * (hits.x1 - cx) + (hits.y1 - cy) * (hits.y1 - cy));
+    const float cotTheta = (hits.z3 - hits.z1) / arcLength(acc, chord, radiusAtFirstAnchor);
+    const float rzResidual = hits.z2 - hits.z1 - cotTheta * arcLength(acc, chordIn, radiusAtFirstAnchor);
+
+    dnn::t3dnn::ExtraFeatures feat;
+    for (int i = 0; i < Params_T3::kLayers; ++i) {
+      feat.mdDirW[i] =
+          mdDirectionWeight(acc, mdDirectionPull(acc, modules, mds, lm[i], md[i], cx, cy, chx, chy, chord, cotTheta));
+      feat.nMDMod[i] = mdOccupancy.nMDs()[lm[i]];
+    }
+    feat.rzResidual = (hits.z1 < 0.f) ? -rzResidual : rzResidual;
+    return feat;
+  }
+
   template <alpaka::concepts::Acc TAcc>
   ALPAKA_FN_ACC ALPAKA_FN_INLINE bool runTripletConstraintsAndAlgo(TAcc const& acc,
+                                                                   ModulesConst modules,
                                                                    MiniDoubletsConst mds,
                                                                    SegmentsConst segments,
+                                                                   MiniDoubletsOccupancyConst mdOccupancy,
+                                                                   uint16_t innerInnerLowerModuleIndex,
                                                                    unsigned int innerSegmentIndex,
                                                                    unsigned int outerSegmentIndex,
                                                                    float& betaIn,
@@ -490,6 +530,7 @@ namespace ALPAKA_ACCELERATOR_NAMESPACE::lst {
                                                                    float& circleCenterX,
                                                                    float& circleCenterY,
                                                                    const float ptCut,
+                                                                   dnn::t3dnn::ExtraFeatures& t3Feat,
                                                                    float (&t3Scores)[dnn::t3dnn::kOutputFeatures],
                                                                    short& charge) {
     const unsigned int firstMDIndex = segments.mdIndices()[innerSegmentIndex][0];
@@ -535,6 +576,13 @@ namespace ALPAKA_ACCELERATOR_NAMESPACE::lst {
     betaInCut =
         alpaka::math::asin(acc, alpaka::math::min(acc, (-rt_InSeg + drt_tl_axis) * k2Rinv1GeVf / ptCut, kSinAlphaMax)) +
         (0.02f / drt_InSeg);
+
+    const uint16_t lowerModuleIndices[Params_T3::kLayers] = {innerInnerLowerModuleIndex,
+                                                             segments.outerLowerModuleIndices()[innerSegmentIndex],
+                                                             segments.outerLowerModuleIndices()[outerSegmentIndex]};
+    const unsigned int mdIndices[Params_T3::kLayers] = {firstMDIndex, secondMDIndex, thirdMDIndex};
+    t3Feat = computeT3DnnFeatures(
+        acc, modules, mds, mdOccupancy, hitCoords, lowerModuleIndices, mdIndices, circleCenterX, circleCenterY);
 
     bool inference =
         lst::t3dnn::runInference(acc, mds, firstMDIndex, secondMDIndex, thirdMDIndex, circleRadius, betaIn, t3Scores);
@@ -601,8 +649,10 @@ namespace ALPAKA_ACCELERATOR_NAMESPACE::lst {
   // counted per segment and per inner MD (callers run several blocks per module, hence the device-wide atomics).
   template <alpaka::concepts::Acc TAcc>
   ALPAKA_FN_ACC ALPAKA_FN_INLINE void tryAddTriplet(TAcc const& acc,
+                                                    ModulesConst modules,
                                                     MiniDoubletsConst mds,
                                                     SegmentsConst segments,
+                                                    MiniDoubletsOccupancyConst mdOccupancy,
                                                     TripletsBuild triplets,
                                                     TripletsOccupancy tripletsOccupancy,
                                                     TripletsRanges tripletsRangesBySegment,
@@ -615,11 +665,15 @@ namespace ALPAKA_ACCELERATOR_NAMESPACE::lst {
                                                     bool loosePointing) {
     float betaIn, betaInCut, circleRadius, circleCenterX, circleCenterY;
     short charge;
+    dnn::t3dnn::ExtraFeatures t3Feat;
     float t3Scores[dnn::t3dnn::kOutputFeatures] = {0.f};
 
     bool success = runTripletConstraintsAndAlgo(acc,
+                                                modules,
                                                 mds,
                                                 segments,
+                                                mdOccupancy,
+                                                innerInnerLowerModuleIndex,
                                                 innerSegmentIndex,
                                                 outerSegmentIndex,
                                                 betaIn,
@@ -628,6 +682,7 @@ namespace ALPAKA_ACCELERATOR_NAMESPACE::lst {
                                                 circleCenterX,
                                                 circleCenterY,
                                                 ptCut,
+                                                t3Feat,
                                                 t3Scores,
                                                 charge);
     if (!success)
@@ -661,6 +716,7 @@ namespace ALPAKA_ACCELERATOR_NAMESPACE::lst {
                        circleCenterX,
                        circleCenterY,
                        tripletIndex,
+                       t3Feat,
                        t3Scores,
                        charge,
                        flags);
@@ -768,8 +824,10 @@ namespace ALPAKA_ACCELERATOR_NAMESPACE::lst {
   // creation buffer (unused slots keep flags == kT3EmptySlot). Slot order = the per-module order of step 1.
   struct CreateTripletsFromMatches {
     ALPAKA_FN_ACC void operator()(Acc1D const& acc,
+                                  ModulesConst modules,
                                   MiniDoubletsConst mds,
                                   SegmentsConst segments,
+                                  MiniDoubletsOccupancyConst mdOccupancy,
                                   TripletsBuild triplets,
                                   TripletsOccupancy tripletsOccupancy,
                                   TripletsScratch scratch,
@@ -786,8 +844,10 @@ namespace ALPAKA_ACCELERATOR_NAMESPACE::lst {
         const unsigned int innerSegmentIndex = scratch.segmentIndices()[slot][0];
         const unsigned int outerSegmentIndex = scratch.segmentIndices()[slot][1];
         tryAddTriplet(acc,
+                      modules,
                       mds,
                       segments,
+                      mdOccupancy,
                       triplets,
                       tripletsOccupancy,
                       tripletsRangesBySegment,
@@ -1046,6 +1106,9 @@ namespace ALPAKA_ACCELERATOR_NAMESPACE::lst {
 #ifdef CUT_VALUE_DEBUG
           triplets.betaIn()[dst] = looseTriplets.betaIn()[src];
           triplets.betaInCut()[dst] = looseTriplets.betaInCut()[src];
+          triplets.mdDirW()[dst] = looseTriplets.mdDirW()[src];
+          triplets.rzResidual()[dst] = looseTriplets.rzResidual()[src];
+          triplets.nMDMod()[dst] = looseTriplets.nMDMod()[src];
 #endif
 
           const unsigned int bySegmentIndex =
