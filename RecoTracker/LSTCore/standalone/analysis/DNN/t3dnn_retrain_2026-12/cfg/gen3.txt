@@ -1,0 +1,16 @@
+tool d121b_ttbar/off_0 T3NET_OFF=1 -i $LANE/samples/hlt/ttbar/jobs/de923b86/loss.root -n -1 -p 0.8 -2 -3 -s 5 -v 1 -w 1 --t3dnn
+tool d121b_ttbar/on_0 T3X_TC=1 -i $LANE/samples/hlt/ttbar/jobs/de923b86/loss.root -n -1 -p 0.8 -2 -3 -s 5 -v 1 -w 1 --t3dnn
+tool d121b_ttbar/off_1 T3NET_OFF=1 -i $LANE/samples/hlt/ttbar/jobs/f5dd80d8/loss.root -n -1 -p 0.8 -2 -3 -s 5 -v 1 -w 1 --t3dnn
+tool d121b_ttbar/on_1 T3X_TC=1 -i $LANE/samples/hlt/ttbar/jobs/f5dd80d8/loss.root -n -1 -p 0.8 -2 -3 -s 5 -v 1 -w 1 --t3dnn
+tool d121b_qcd/off_0 T3NET_OFF=1 -i $LANE/samples/hlt/qcd/jobs/06e0fec9/loss.root -n -1 -p 0.8 -2 -3 -s 5 -v 1 -w 1 --t3dnn
+tool d121b_qcd/on_0 T3X_TC=1 -i $LANE/samples/hlt/qcd/jobs/06e0fec9/loss.root -n -1 -p 0.8 -2 -3 -s 5 -v 1 -w 1 --t3dnn
+tool d121b_qcd/off_1 T3NET_OFF=1 -i $LANE/samples/hlt/qcd/jobs/0730363c/loss.root -n -1 -p 0.8 -2 -3 -s 5 -v 1 -w 1 --t3dnn
+tool d121b_qcd/on_1 T3X_TC=1 -i $LANE/samples/hlt/qcd/jobs/0730363c/loss.root -n -1 -p 0.8 -2 -3 -s 5 -v 1 -w 1 --t3dnn
+tool d121b_qcd/off_2 T3NET_OFF=1 -i $LANE/samples/hlt/qcd/jobs/08be16af/loss.root -n -1 -p 0.8 -2 -3 -s 5 -v 1 -w 1 --t3dnn
+tool d121b_qcd/on_2 T3X_TC=1 -i $LANE/samples/hlt/qcd/jobs/08be16af/loss.root -n -1 -p 0.8 -2 -3 -s 5 -v 1 -w 1 --t3dnn
+tool d121b_qcd/off_3 T3NET_OFF=1 -i $LANE/samples/hlt/qcd/jobs/096ff017/loss.root -n -1 -p 0.8 -2 -3 -s 5 -v 1 -w 1 --t3dnn
+tool d121b_qcd/on_3 T3X_TC=1 -i $LANE/samples/hlt/qcd/jobs/096ff017/loss.root -n -1 -p 0.8 -2 -3 -s 5 -v 1 -w 1 --t3dnn
+tool d121b_qcd/off_4 T3NET_OFF=1 -i $LANE/samples/hlt/qcd/jobs/0a2ca3ba/loss.root -n -1 -p 0.8 -2 -3 -s 5 -v 1 -w 1 --t3dnn
+tool d121b_qcd/on_4 T3X_TC=1 -i $LANE/samples/hlt/qcd/jobs/0a2ca3ba/loss.root -n -1 -p 0.8 -2 -3 -s 5 -v 1 -w 1 --t3dnn
+tool d121b_qcd/off_5 T3NET_OFF=1 -i $LANE/samples/hlt/qcd/jobs/0c167b1c/loss.root -n -1 -p 0.8 -2 -3 -s 5 -v 1 -w 1 --t3dnn
+tool d121b_qcd/on_5 T3X_TC=1 -i $LANE/samples/hlt/qcd/jobs/0c167b1c/loss.root -n -1 -p 0.8 -2 -3 -s 5 -v 1 -w 1 --t3dnn

@@ -1,0 +1,48 @@
+== RelVal, 1000 events
+  eff prompt .9-2  today  90.46  new  90.77  change +0.32 +- 0.05  (n 26858, gained 134, lost 49)
+  eff prompt 2-10  today  92.76  new  92.93  change +0.17 +- 0.04  (n 22803, gained 65, lost 26)
+  eff prompt >10   today  93.48  new  93.83  change +0.35 +- 0.12  (n 5413, gained 29, lost 10)
+  eff jet core     today  89.16  new  89.81  change +0.65 +- 0.46  (n 618, gained 6, lost 2)
+  eff jet core >10 today  88.42  new  89.22  change +0.80 +- 0.56  (n 501, gained 6, lost 2)
+  eff prompt all   today  91.71  new  91.97  change +0.26 +- 0.03  (n 55074, gained 228, lost 85)
+  eff 2.5-10 cm    today  75.44  new  80.76  change +5.33 +- 0.38  (n 4299, gained 251, lost 22)
+  eff 10-30 cm     today  75.99  new  85.79  change +9.80 +- 0.51  (n 4236, gained 441, lost 26)
+  eff 30-60 cm     today  51.00  new  70.27  change +19.26 +- 1.22  (n 1547, gained 326, lost 28)
+  eff 2.5-60 cm    today  71.92  new  81.26  change +9.34 +- 0.33  (n 10082, gained 1018, lost 76)
+  per event                      pT5             pT3              T5             pLS              T4              T3             all       all pT>10
+  candidates           861.6>  861.2   142.7>  143.1   225.0>  225.7   879.4>  879.8    28.0>   27.2     0.0>  143.3  2136.7> 2280.2     8.7>   10.0
+  fakes                 11.1>   11.2     5.5>    5.4     6.0>    5.7    41.0>   41.1     6.3>    6.6     0.0>   29.4    69.9>   99.4     1.8>    2.9
+  duplicates             9.0>   14.1     4.4>    8.4    11.4>   16.6    81.6>   89.0     2.6>    2.3     0.0>   20.3   109.1>  150.7     0.3>    0.5
+  fake rate 3.27 > 4.36 %, duplicate rate 5.11 > 6.61 %
+== ttbar, 321 events
+  eff prompt .9-2  today  90.55  new  90.87  change +0.33 +- 0.09  (n 9182, gained 47, lost 17)
+  eff prompt 2-10  today  92.35  new  92.52  change +0.17 +- 0.09  (n 7661, gained 30, lost 17)
+  eff prompt >10   today  91.92  new  92.22  change +0.30 +- 0.26  (n 1979, gained 16, lost 10)
+  eff jet core     today  88.63  new  89.80  change +1.18 +- 0.88  (n 255, gained 4, lost 1)
+  eff jet core >10 today  86.92  new  88.79  change +1.87 +- 0.93  (n 214, gained 4, lost 0)
+  eff prompt all   today  91.42  new  91.69  change +0.26 +- 0.06  (n 18822, gained 93, lost 44)
+  eff 2.5-10 cm    today  76.58  new  81.76  change +5.18 +- 0.63  (n 1486, gained 82, lost 5)
+  eff 10-30 cm     today  76.69  new  85.08  change +8.39 +- 0.81  (n 1454, gained 131, lost 9)
+  eff 30-60 cm     today  49.52  new  67.88  change +18.36 +- 2.09  (n 523, gained 108, lost 12)
+  eff 2.5-60 cm    today  72.54  new  81.06  change +8.52 +- 0.54  (n 3463, gained 321, lost 26)
+  per event                      pT5             pT3              T5             pLS              T4              T3             all       all pT>10
+  candidates           761.4>  761.0   114.1>  114.6   341.3>  342.6   896.4>  896.7    32.3>   30.8     0.0>  164.3  2145.6> 2310.0     9.0>   10.4
+  fakes                718.0>  717.7   108.7>  109.2   324.4>  325.7   875.4>  875.6    30.6>   29.0     0.0>  158.5  2057.3> 2215.7     2.2>    3.5
+  duplicates             0.0>    0.3     0.2>    0.7     0.8>    1.2     0.5>    0.9     0.1>    0.1     0.0>    1.3     1.7>    4.5     0.1>    0.3
+  fake rate 95.88 > 95.92 %, duplicate rate 0.08 > 0.20 %
+== qcd, 500 events
+  eff prompt .9-2  today  90.40  new  90.88  change +0.49 +- 0.08  (n 13787, gained 91, lost 24)
+  eff prompt 2-10  today  92.20  new  92.68  change +0.47 +- 0.08  (n 16226, gained 119, lost 42)
+  eff prompt >10   today  86.77  new  87.53  change +0.76 +- 0.17  (n 14735, gained 386, lost 274)
+  eff jet core     today  85.82  new  86.75  change +0.94 +- 0.22  (n 11324, gained 358, lost 252)
+  eff jet core >10 today  84.91  new  85.86  change +0.95 +- 0.24  (n 9994, gained 341, lost 246)
+  eff prompt all   today  89.86  new  90.43  change +0.57 +- 0.07  (n 44748, gained 596, lost 340)
+  eff 2.5-10 cm    today  79.10  new  83.97  change +4.87 +- 0.41  (n 4149, gained 244, lost 42)
+  eff 10-30 cm     today  74.40  new  80.16  change +5.76 +- 0.37  (n 8336, gained 708, lost 228)
+  eff 30-60 cm     today  39.50  new  47.84  change +8.34 +- 0.66  (n 4653, gained 669, lost 281)
+  eff 2.5-60 cm    today  66.06  new  72.31  change +6.24 +- 0.27  (n 17138, gained 1621, lost 551)
+  per event                      pT5             pT3              T5             pLS              T4              T3             all       all pT>10
+  candidates           786.3>  786.2   116.9>  117.2   369.2>  370.2   895.1>  895.6    41.8>   39.5     0.0>  164.9  2209.3> 2373.6    41.5>   43.8
+  fakes                720.9>  720.6   110.0>  110.4   335.3>  335.5   877.2>  877.5    38.6>   36.4     0.0>  157.7  2081.9> 2238.1    11.3>   13.1
+  duplicates             0.0>    0.3     0.2>    0.8     1.7>    2.4     0.6>    0.9     0.1>    0.1     0.0>    1.4     2.6>    6.0     0.6>    0.9
+  fake rate 94.23 > 94.29 %, duplicate rate 0.12 > 0.25 %

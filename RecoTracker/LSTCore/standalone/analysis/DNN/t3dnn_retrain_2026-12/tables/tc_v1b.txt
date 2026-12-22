@@ -1,0 +1,42 @@
+== RelVal, 500 events
+  eff prompt .9-2  today  90.47  new  90.47  change +0.01 +- 0.02  (n 13110, gained 3, lost 2)
+  eff prompt 2-10  today  92.82  new  92.83  change +0.01 +- 0.01  (n 11345, gained 1, lost 0)
+  eff prompt >10   today  93.34  new  93.30  change -0.04 +- 0.08  (n 2716, gained 2, lost 3)
+  eff prompt all   today  91.73  new  91.74  change +0.00 +- 0.01  (n 27171, gained 6, lost 5)
+  eff 2.5-10 cm    today  76.21  new  76.17  change -0.05 +- 0.10  (n 2182, gained 2, lost 3)
+  eff 10-30 cm     today  75.61  new  76.72  change +1.11 +- 0.24  (n 2079, gained 24, lost 1)
+  eff 30-60 cm     today  52.16  new  53.93  change +1.78 +- 0.60  (n 788, gained 18, lost 4)
+  eff 2.5-60 cm    today  72.21  new  72.93  change +0.71 +- 0.14  (n 5049, gained 44, lost 8)
+  per event                      pT5             pT3              T5             pLS              T4             all       all pT>10
+  candidates           863.8>  863.3   142.7>  143.1   225.9>  226.8   882.3>  882.2    28.2>   29.4  2142.8> 2144.9     8.8>    8.9
+  fakes                 11.1>   11.0     5.4>    5.3     6.0>    6.2    41.7>   41.7     6.3>    7.5    70.5>   71.8     1.9>    1.9
+  duplicates             9.1>    9.0     4.4>    4.5    11.5>   11.6    81.6>   81.5     2.6>    2.6   109.2>  109.2     0.3>    0.3
+  fake rate 3.29 > 3.35 %, duplicate rate 5.10 > 5.09 %
+== ttbar, 321 events
+  eff prompt .9-2  today  90.55  new  90.58  change +0.03 +- 0.03  (n 9182, gained 5, lost 2)
+  eff prompt 2-10  today  92.35  new  92.32  change -0.03 +- 0.04  (n 7661, gained 3, lost 5)
+  eff prompt >10   today  91.92  new  91.86  change -0.05 +- 0.05  (n 1979, gained 0, lost 1)
+  eff prompt all   today  91.42  new  91.42  change +0.00 +- 0.02  (n 18822, gained 8, lost 8)
+  eff 2.5-10 cm    today  76.58  new  76.45  change -0.13 +- 0.19  (n 1486, gained 3, lost 5)
+  eff 10-30 cm     today  76.69  new  77.24  change +0.55 +- 0.19  (n 1454, gained 8, lost 0)
+  eff 30-60 cm     today  49.52  new  50.10  change +0.57 +- 0.74  (n 523, gained 9, lost 6)
+  eff 2.5-60 cm    today  72.54  new  72.80  change +0.26 +- 0.16  (n 3463, gained 20, lost 11)
+  per event                      pT5             pT3              T5             pLS              T4             all       all pT>10
+  candidates           761.4>  761.2   114.1>  114.4   341.3>  342.2   896.4>  896.3    32.3>   33.6  2145.6> 2147.7     9.0>    9.0
+  fakes                718.0>  717.8   108.7>  109.0   324.4>  325.2   875.4>  875.4    30.6>   32.0  2057.3> 2059.3     2.2>    2.2
+  duplicates             0.0>    0.0     0.2>    0.2     0.8>    0.9     0.5>    0.5     0.1>    0.1     1.7>    1.7     0.1>    0.1
+  fake rate 95.88 > 95.88 %, duplicate rate 0.08 > 0.08 %
+== qcd, 500 events
+  eff prompt .9-2  today  90.40  new  90.42  change +0.02 +- 0.02  (n 13787, gained 7, lost 4)
+  eff prompt 2-10  today  92.20  new  92.20  change -0.01 +- 0.03  (n 16226, gained 8, lost 9)
+  eff prompt >10   today  86.77  new  86.83  change +0.06 +- 0.09  (n 14735, gained 90, lost 81)
+  eff prompt all   today  89.86  new  89.88  change +0.02 +- 0.03  (n 44748, gained 105, lost 94)
+  eff 2.5-10 cm    today  79.10  new  79.15  change +0.05 +- 0.14  (n 4149, gained 18, lost 16)
+  eff 10-30 cm     today  74.40  new  75.00  change +0.60 +- 0.15  (n 8336, gained 99, lost 49)
+  eff 30-60 cm     today  39.50  new  41.37  change +1.87 +- 0.31  (n 4653, gained 150, lost 63)
+  eff 2.5-60 cm    today  66.06  new  66.87  change +0.81 +- 0.12  (n 17138, gained 267, lost 128)
+  per event                      pT5             pT3              T5             pLS              T4             all       all pT>10
+  candidates           786.3>  786.2   116.9>  117.0   369.2>  373.4   895.1>  895.0    41.8>   44.1  2209.3> 2215.7    41.5>   42.5
+  fakes                720.9>  720.8   110.0>  110.1   335.3>  338.7   877.2>  877.1    38.6>   41.0  2081.9> 2087.8    11.3>   12.3
+  duplicates             0.0>    0.0     0.2>    0.2     1.7>    1.9     0.6>    0.6     0.1>    0.1     2.6>    2.9     0.6>    0.6
+  fake rate 94.23 > 94.22 %, duplicate rate 0.12 > 0.13 %

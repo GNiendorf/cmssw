@@ -1,0 +1,10 @@
+d_mdall --minpt 0.85 --truew 1 --tier 1,1 --leftw 10 --batch 32768 --epochs 60 --groups base,nmd,nseg,nconn,rz,dca,z0,type
+d_mdsum --minpt 0.85 --truew 1 --tier 1,1 --leftw 10 --batch 32768 --epochs 60 --groups base,mdw,nmd,nseg,nconn,rz,dca,z0,type
+d_dens --minpt 0.85 --truew 1 --tier 1,1 --leftw 10 --batch 32768 --epochs 60 --groups base,mdw,mdsum,rz,dca,z0,type
+d_nmd --minpt 0.85 --truew 1 --tier 1,1 --leftw 10 --batch 32768 --epochs 60 --groups base,mdw,mdsum,nseg,nconn,rz,dca,z0,type
+d_nseg --minpt 0.85 --truew 1 --tier 1,1 --leftw 10 --batch 32768 --epochs 60 --groups base,mdw,mdsum,nmd,nconn,rz,dca,z0,type
+d_nconn --minpt 0.85 --truew 1 --tier 1,1 --leftw 10 --batch 32768 --epochs 60 --groups base,mdw,mdsum,nmd,nseg,rz,dca,z0,type
+d_rz --minpt 0.85 --truew 1 --tier 1,1 --leftw 10 --batch 32768 --epochs 60 --groups base,mdw,mdsum,nmd,nseg,nconn,dca,z0,type
+d_dca --minpt 0.85 --truew 1 --tier 1,1 --leftw 10 --batch 32768 --epochs 60 --groups base,mdw,mdsum,nmd,nseg,nconn,rz,z0,type
+d_z0 --minpt 0.85 --truew 1 --tier 1,1 --leftw 10 --batch 32768 --epochs 60 --groups base,mdw,mdsum,nmd,nseg,nconn,rz,dca,type
+d_type --minpt 0.85 --truew 1 --tier 1,1 --leftw 10 --batch 32768 --epochs 60 --groups base,mdw,mdsum,nmd,nseg,nconn,rz,dca,z0

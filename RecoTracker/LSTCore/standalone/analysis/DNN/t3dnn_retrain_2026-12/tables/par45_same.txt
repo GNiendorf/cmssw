@@ -1,0 +1,18 @@
+== T3 cpu, python on the inputs of the same file
+candidate T3s 979955 (739132 unambiguous), training-file T3s 979955 (739132 unambiguous), matched 739132
+|C++ - python| (max over the three scores): max 1.36e-05, frac < 1e-4 1.000000, frac < 1e-3 1.000000, non-finite 6
+== T5 cpu, python on the inputs of the same file
+candidate T5s 147240 in 20 events, training-file T5s 147240, matched 147240
+|C++ - python| on matched: max 4.46e-04, frac < 1e-4 0.999966, frac < 1e-3 1.000000, non-finite 7
+== T4 cpu, python on the inputs of the same file
+candidate T4s 2388 in 20 events, training-file T4s 2388, matched 2388
+|C++ - python| (max over fake, displaced): max 7.70e-05, frac < 1e-4 1.000000, frac < 1e-3 1.000000, non-finite 0
+== T3 cuda, python on the inputs of the same file
+candidate T3s 979930 (739131 unambiguous), training-file T3s 979930 (739131 unambiguous), matched 739131
+|C++ - python| (max over the three scores): max 1.67e-05, frac < 1e-4 1.000000, frac < 1e-3 1.000000, non-finite 7
+== T5 cuda, python on the inputs of the same file
+candidate T5s 147217 in 20 events, training-file T5s 147217, matched 147217
+|C++ - python| on matched: max 5.99e-04, frac < 1e-4 0.999925, frac < 1e-3 1.000000, non-finite 10
+== T4 cuda, python on the inputs of the same file
+candidate T4s 2388 in 20 events, training-file T4s 2388, matched 2388
+|C++ - python| (max over fake, displaced): max 4.34e-04, frac < 1e-4 0.997487, frac < 1e-3 1.000000, non-finite 0

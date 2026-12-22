@@ -3,17 +3,16 @@
 
 The T5 creation cut (t5dnn::runInference) is one per-bin table on 1 - P(fake): pass = 1 - P(fake) > kWp[pt][eta],
 pt bin = (innerRadius * k2Rinv1GeVf * 2 > 5 GeV), eta bin = 0.25-wide on |eta| of the first anchor hit (last bin open).
-A table with retention r keeps the fraction r of FULLY matched (pMatched > 0.95) T5s per bin, derived on the held-out
-(val + test) events of the reference sample of the training split. At equal fake retention this beat separate
-prompt/displaced tables (an OR spends the fake budget on displaced). The retention is chosen on the deployed
-efficiency / fake / duplicate rates (2026-09: r = 0.95, scanned 0.90-0.99); the kept fractions printed here orient only.
+At equal fake retention this beat separate prompt/displaced tables (an OR spends the fake budget on displaced). The
+tables are derived on the held-out (val + test) events of the reference sample of the training split:
+  * retention r keeps the fraction r of FULLY matched (pMatched > 0.95) T5s per bin;
+  * fakes<x>, only with --ref-run (ntuples of the same events made by another version, its T5 cut on): x times the fakes
+    of that run per bin. The shipped table is fakes1.0 against the version before the T3 DNN retrain (README.md).
+The choice is made on the deployed efficiency / fake / duplicate rates; the kept fractions printed here orient only.
 
 Printed per sample: kept fraction of fakes / prompt / displaced bands for the current table (t5_dnnScore vs kWp in
-Common.h) and for each new retention. --export writes <out>_T5NeuralNetworkWeights.h (standardisation folded into
+Common.h) and for each new table. --export writes <out>_T5NeuralNetworkWeights.h (standardisation folded into
 layer 1) and <out>_kWp.h; install both with install_T5_WP.py.
-  python3 wp_T5_DNN.py --model models/t5dnn_sel.pt --out wp/sel.json --export 0.95
-With --ref-run (ntuples of the same events made by another version, its T5 cut on) the tables fakes<x> are added: x times
-the fakes of that run per bin. Used when only an input of the network changed (2026-12: the retrained T3 DNN).
   python3 wp_T5_DNN.py --model models/t5dnn_sel.pt --out wp/sel.json --export fakes1.0 \
       --ref-run pu='samples/ref/pu/chunk_*.root' --ref-run jet='samples/ref/jet/chunk_*.root'
 """
@@ -80,14 +79,14 @@ def common_events(pattern, events, ref_pattern):
     return np.array(both), np.array([ref[new[e]] for e in both])
 
 
-def current_table(common_h):
+def current_table(common_h, ns="t5dnn"):
     blk = open(common_h).read()
-    blk = blk[blk.index("namespace t5dnn"):]
+    blk = blk[blk.index("namespace " + ns):]
     m = re.search(r"kWp\[kPtBins\]\[kEtaBins\]\s*=\s*\{(.*?)\};", blk, re.S)
     return np.array([float(v) for v in re.findall(r"-?[0-9]*\.?[0-9]+", m.group(1))]).reshape(2, NETA)
 
 
-def write_md(res, path, title, cut_text, keys, fmt=".4f", counted="Fully matched rows per bin (the quantile statistics)"):
+def write_md(res, path, title, cut_text, keys, fmt=".4f", counted="Rows per bin (the statistics of the threshold)"):
     """Markdown record of a WP derivation: every table (paste-ready kWp, per-bin row counts) and the held-out kept
     fractions of every rule (current cut and each table) per sample, as the notebooks' printouts used to keep."""
     L = [f"# {title}", "", f"Model: `{res['model']}`", "", cut_text, "",
@@ -207,18 +206,20 @@ def main():
     json.dump(res, open(a.out, "w"), indent=1)
     print("wrote", a.out)
     if a.md:
-        write_md(res, a.md, "T5 DNN working points", "Cut: pass = 1 - P(fake) > kWp[pt][eta]; a table with retention r keeps the fraction r of fully matched (pMatched > 0.95, i.e. all 10 hits from one simulated particle) T5s per bin; a table fakes<x> lets x times the fakes of the reference run pass per bin (row reference: its T5s in the same events, as a fraction of all T5s without the cut). The fake column uses the standard 75% matching (t5_isFake).", list(tabs), counted="Rows per bin (the statistics of the threshold)")
+        write_md(res, a.md, "T5 DNN working points",
+                 "Cut: pass = 1 - P(fake) > kWp[pt][eta]; a table with retention r keeps the fraction r of fully "
+                 "matched (pMatched > 0.95, i.e. all 10 hits from one simulated particle) T5s per bin; a table "
+                 "fakes<x> lets x times the fakes of the reference run pass per bin (row reference: its T5s in the same "
+                 "events, as a fraction of all T5s without the cut). The fake column uses the standard 75% matching "
+                 "(t5_isFake).", list(tabs))
         print("wrote", a.md)
     if a.export:
         base = os.path.splitext(a.out)[0]
         write_header(ck, base + "_T5NeuralNetworkWeights.h", "T5")
         t = tabs[a.export]["wp"]
         rows = ",\n          ".join("{" + ", ".join(f"{x:.4f}f" for x in t[i]) + "}" for i in range(2))
-        what = f"keeps {a.export} of fully matched T5s per bin"
-        if a.export.startswith("fakes"):
-            what = "as many fakes as the previous T5 DNN, per bin"
         open(base + "_kWp.h", "w").write(
-            f"      // {what}\n"
+            f"      // smallest prompt + displaced score of a T5, per bin\n"
             f"      HOST_DEVICE_CONSTANT float kWp[kPtBins][kEtaBins] = {{\n          {rows}}};\n")
         print("wrote", base + "_T5NeuralNetworkWeights.h and", base + "_kWp.h; inputs in order:", names)
 

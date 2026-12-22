@@ -1,0 +1,51 @@
+[    6.5s]   chunk_0.root: 4346300 T3s, 50 events
+[    8.3s]   chunk_1.root: 4217540 T3s, 50 events
+[    9.9s]   chunk_11.root: 4150944 T3s, 50 events
+[   12.0s]   chunk_12.root: 4955084 T3s, 50 events
+[   13.7s]   chunk_13.root: 4290113 T3s, 50 events
+[   15.3s]   chunk_14.root: 3933700 T3s, 50 events
+[   17.1s]   chunk_15.root: 4279079 T3s, 50 events
+[   18.7s]   chunk_17.root: 3949602 T3s, 50 events
+[   20.3s]   chunk_18.root: 3988626 T3s, 50 events
+[   22.0s]   chunk_19.root: 4277443 T3s, 50 events
+[   23.6s]   chunk_3.root: 4026961 T3s, 50 events
+[   25.4s]   chunk_4.root: 4292133 T3s, 50 events
+[   27.1s]   chunk_5.root: 4243430 T3s, 50 events
+[   28.8s]   chunk_6.root: 4292747 T3s, 50 events
+[   30.4s]   chunk_7.root: 4122617 T3s, 50 events
+[   32.4s]   chunk_8.root: 4834200 T3s, 50 events
+[   34.2s]   chunk_9.root: 4477136 T3s, 50 events
+$LANE/wt/train/RecoTracker/LSTCore/standalone/analysis/DNN/train_T3_DNN.py:95: RuntimeWarning: invalid value encountered in log10
+  X["logR"] = np.log10(f["t3_radius"])
+== pu held-out T3s 28708922: kept fraction
+                      fake        prompt       disp1-5      disp5-25  disp25-1e+09
+current             0.4844        0.9977        0.9972        0.9943        0.9733
+new_1.0             0.4844        0.9991        0.9992        0.9987        0.9960
+new_0.9             0.4360        0.9989        0.9990        0.9983        0.9948
+new_0.8             0.3875        0.9986        0.9987        0.9978        0.9934
+new_0.7             0.3391        0.9982        0.9983        0.9970        0.9917
+[   70.1s]   chunk_0.root: 4072982 T3s, 50 events
+[   71.4s]   chunk_1.root: 4858413 T3s, 50 events
+[   72.7s]   chunk_2.root: 5138710 T3s, 50 events
+[   73.9s]   chunk_3.root: 4476657 T3s, 50 events
+[   75.2s]   chunk_4.root: 4460605 T3s, 50 events
+[   76.7s]   chunk_5.root: 5552408 T3s, 50 events
+[   78.0s]   chunk_6.root: 5122335 T3s, 50 events
+[   79.4s]   chunk_7.root: 5284403 T3s, 50 events
+[   80.6s]   chunk_8.root: 4617683 T3s, 50 events
+[   81.5s]   chunk_9.root: 3577006 T3s, 50 events
+== jet held-out T3s 20293697: kept fraction
+                      fake        prompt       disp1-5      disp5-25  disp25-1e+09
+current             0.6996        0.9932        0.9872        0.9839        0.9703
+new_1.0             0.5667        0.9957        0.9900        0.9926        0.9835
+new_0.9             0.5029        0.9944        0.9884        0.9907        0.9790
+new_0.8             0.4384        0.9931        0.9872        0.9887        0.9744
+new_0.7             0.3747        0.9915        0.9851        0.9859        0.9686
+[   99.9s]   chunk_0.root: 82407 T3s, 2000 events
+[  100.0s]   chunk_1.root: 83337 T3s, 2000 events
+[  100.1s]   chunk_2.root: 82042 T3s, 2000 events
+[  100.3s]   chunk_3.root: 82977 T3s, 2000 events
+[  100.3s]   chunk_4.root: 83630 T3s, 2000 events
+wrote $LANE/official/wp/s42_1.0.json
+wrote $LANE/official/wp/s42_1.0.md
+wrote $LANE/official/wp/s42_1.0_T3NeuralNetworkWeights.h and $LANE/official/wp/s42_1.0_kWp.h; inputs in order: ['eta1', 'absPhi1', 'z1', 'r1', 'dEta21', 'dPhi21', 'dZ21', 'dR21', 'dEta32', 'dPhi32', 'dZ32', 'dR32', 'logR', 'betaIn', 'mdDirW0', 'mdDirW1', 'mdDirW2', 'asinh_rzResidual', 'log1p_nMDMod0', 'log1p_nMDMod1', 'log1p_nMDMod2', 'log1p_dcaXY']

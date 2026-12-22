@@ -1,0 +1,5 @@
+a_nseg --minpt 0.85 --truew 1 --tier 1,1 --leftw 10 --batch 32768 --epochs 60 --groups base,mdw,rz,nseg
+a_nmd --minpt 0.85 --truew 1 --tier 1,1 --leftw 10 --batch 32768 --epochs 60 --groups base,mdw,rz,nmd
+a_nconn --minpt 0.85 --truew 1 --tier 1,1 --leftw 10 --batch 32768 --epochs 60 --groups base,mdw,rz,nconn
+a_nmd0 --minpt 0.85 --truew 1 --tier 1,1 --leftw 10 --batch 32768 --epochs 60 --groups base,mdw,rz,nmd0
+a_dca --minpt 0.85 --truew 1 --tier 1,1 --leftw 10 --batch 32768 --epochs 60 --groups base,mdw,rz,dca

@@ -1,10 +1,8 @@
 #!/usr/bin/env python3
 """Train the 3-class T5 DNN (fake / prompt / displaced) and write the model for wp_T5_DNN.py (replaces train_T5_DNN.ipynb).
 
-Training samples: build the standalone with -d (CUT_VALUE_DEBUG, which writes the t5x_* DNN-input branches) and with
-the T5 DNN creation cut in runQuintupletSelectionOuter (Quintuplet.h, "if (!inference) return false") commented out,
-so the sample is the un-selected T5 population; run lst_cpu with --t5 --t5dnn (100-event chunks). Samples used in 2026-09:
-PU200 ttbar 1000 events (reference), jets 500 events (-J), 10-muon 0.5-50 GeV 5 cm cube gun 10k events.
+Training samples (PU200 ttbar = reference, jets, muon gun): the T5 population without the T5 DNN creation cut, from a
+-d build. README.md has the commands and the order of the retrains of the T3, T5 and T4 DNNs.
 
 Recipe:
   * samples: a reference sample plus enrichment samples, each with a share of the total train loss weight
@@ -24,9 +22,6 @@ All are rebuilt exactly as NeuralNetwork.h t5dnn::runInference computes them; be
 the current weights header, evaluated on the rebuilt inputs, reproduces the written t5_dnnScore (= 1 - P(fake)).
 Permutation importance per feature and group is saved; use drop-one-group retrains (several seeds) to check that each
 input earns its place.
-
-The parent-T3 DNN scores are inputs: after a retraining of the T3 DNN repeat this with the new T3 DNN installed (T5 first,
-then T4 with the new T5 DNN installed), with the working points at the fakes of the previous version (wp_T5_DNN.py --ref-run).
 
 Example (production models of 2026-09 and 2026-12):
   python3 train_T5_DNN.py --lab pu='samples/pu/chunk_*.root' --lab jet='samples/jet/chunk_*.root' \
@@ -130,7 +125,7 @@ def build_features(H, f):
     X["mdDirMaxW"] = f["t5x_mdDirMaxW"]
     for n in ("nT3OutMid", "nT3OutFirst", "nMDFirstMod"):
         X["log1p_" + n] = np.log10(1.0 + f["t5x_" + n])
-    X["log1p_dcaXY"] = np.clip(np.log10(1.0 + f["t5x_dcaXY"]), 0.0, 1.4913617)  # log10(1 + 30 cm), dnn::t5dnn::kLogDcaMax
+    X["log1p_dcaXY"] = np.clip(np.log10(1.0 + f["t5x_dcaXY"]), 0.0, 1.4913617)  # log10(1 + 30 cm), dnn::kLogDcaMax
     return X
 
 

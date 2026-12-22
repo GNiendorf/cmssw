@@ -1,0 +1,3 @@
+f_iv --epochs 60 --batch 65536 --groups base,mdw,mdsum,nmd,nseg,nconn,rz,dca,z0,type --pop left
+f_ivS --epochs 60 --batch 65536 --groups base,mds,mdp,mdsum,nmd,nseg,nconn,rz,dca,z0,type --pop left
+f_ivbig --epochs 60 --batch 65536 --groups base,mds,mdp,mdsum,nmd,nseg,nconn,rz,dca,z0,type --pop left --hidden 256 --layers 4

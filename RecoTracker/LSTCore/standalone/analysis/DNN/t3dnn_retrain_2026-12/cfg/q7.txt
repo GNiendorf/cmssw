@@ -1,0 +1,2 @@
+k_nat --minpt 0.85 --truew 1 --tier 1,1 --leftw 1 --batch 32768 --epochs 60 --groups base,mdw,mdsum,nmd,nseg,nconn,rz,dca,z0,type
+k_nat43 --minpt 0.85 --truew 1 --tier 1,1 --leftw 1 --batch 32768 --epochs 60 --groups base,mdw,mdsum,nmd,nseg,nconn,rz,dca,z0,type --seed 43

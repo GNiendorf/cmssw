@@ -1,0 +1,99 @@
+[    8.0s]   chunk_0.root: 637022 T5s, 50 events
+[    8.9s]   chunk_1.root: 621269 T5s, 50 events
+[    9.8s]   chunk_10.root: 616377 T5s, 50 events
+[   10.6s]   chunk_11.root: 604417 T5s, 50 events
+[   11.5s]   chunk_12.root: 688124 T5s, 50 events
+[   12.4s]   chunk_13.root: 623539 T5s, 50 events
+[   13.2s]   chunk_14.root: 594280 T5s, 50 events
+[   14.1s]   chunk_15.root: 677988 T5s, 50 events
+[   14.9s]   chunk_16.root: 630235 T5s, 50 events
+[   15.7s]   chunk_17.root: 581860 T5s, 50 events
+[   16.5s]   chunk_18.root: 596238 T5s, 50 events
+[   17.4s]   chunk_19.root: 692741 T5s, 50 events
+[   18.3s]   chunk_2.root: 619542 T5s, 50 events
+[   19.0s]   chunk_3.root: 608061 T5s, 50 events
+[   19.8s]   chunk_4.root: 608453 T5s, 50 events
+[   20.7s]   chunk_5.root: 622359 T5s, 50 events
+[   21.5s]   chunk_6.root: 627900 T5s, 50 events
+[   22.3s]   chunk_7.root: 597184 T5s, 50 events
+[   23.2s]   chunk_8.root: 662772 T5s, 50 events
+[   24.1s]   chunk_9.root: 639753 T5s, 50 events
+$LANE/wt/t45/RecoTracker/LSTCore/standalone/analysis/DNN/train_T5_DNN.py:120: RuntimeWarning: invalid value encountered in log10
+  X["logRbridge"] = np.log10(f["t5_bridgeRadius"])
+$LANE/wt/t45/RecoTracker/LSTCore/standalone/analysis/DNN/train_T5_DNN.py:121: RuntimeWarning: invalid value encountered in log10
+  X["logRout"] = np.log10(f["t5_outerRadius"])
+[   39.4s]   chunk_0.root: 360031 T5s, 50 events
+[   40.2s]   chunk_1.root: 351918 T5s, 50 events
+[   40.9s]   chunk_10.root: 350621 T5s, 50 events
+[   41.7s]   chunk_11.root: 347918 T5s, 50 events
+[   42.6s]   chunk_12.root: 376715 T5s, 50 events
+[   43.3s]   chunk_13.root: 354127 T5s, 50 events
+[   44.2s]   chunk_14.root: 347399 T5s, 50 events
+[   44.9s]   chunk_15.root: 360656 T5s, 50 events
+[   45.8s]   chunk_16.root: 357933 T5s, 50 events
+[   46.5s]   chunk_17.root: 338122 T5s, 50 events
+[   47.2s]   chunk_18.root: 347528 T5s, 50 events
+[   48.1s]   chunk_19.root: 352582 T5s, 50 events
+[   48.9s]   chunk_2.root: 354030 T5s, 50 events
+[   49.7s]   chunk_3.root: 348885 T5s, 50 events
+[   50.5s]   chunk_4.root: 347209 T5s, 50 events
+[   51.3s]   chunk_5.root: 354586 T5s, 50 events
+[   52.1s]   chunk_6.root: 354192 T5s, 50 events
+[   52.9s]   chunk_7.root: 346802 T5s, 50 events
+[   53.8s]   chunk_8.root: 367584 T5s, 50 events
+[   54.6s]   chunk_9.root: 362441 T5s, 50 events
+== pu held-out T5s 5056119: kept fraction
+                      fake        prompt       disp1-5      disp5-25  disp25-1e+09
+reference           0.0414        0.7236        0.7180        0.7639        0.7313
+current             0.0185        0.5990        0.5537        0.5476        0.5150
+new_0.9             0.0210        0.6388        0.6281        0.6797        0.6516
+new_0.93            0.0304        0.6856        0.6824        0.7329        0.7123
+new_0.95            0.0424        0.7298        0.7302        0.7773        0.7609
+new_0.97            0.0673        0.7949        0.7965        0.8344        0.8208
+new_0.98            0.0935        0.8402        0.8416        0.8699        0.8587
+new_0.99            0.1491        0.8994        0.8996        0.9153        0.9078
+new_fakes1.2        0.0496        0.7529        0.7547        0.7996        0.7847
+new_fakes1.0        0.0414        0.7283        0.7276        0.7761        0.7590
+new_fakes0.8        0.0331        0.6984        0.6955        0.7467        0.7268
+[   57.9s]   chunk_0.root: 2684925 T5s, 50 events
+[   59.4s]   chunk_1.root: 3387715 T5s, 50 events
+[   60.9s]   chunk_2.root: 3408016 T5s, 50 events
+[   62.4s]   chunk_3.root: 3705223 T5s, 50 events
+[   63.6s]   chunk_4.root: 2876195 T5s, 50 events
+[   65.1s]   chunk_5.root: 3710140 T5s, 50 events
+[   66.6s]   chunk_6.root: 3797444 T5s, 50 events
+[   68.0s]   chunk_7.root: 3335298 T5s, 50 events
+[   69.0s]   chunk_9.root: 2273883 T5s, 50 events
+$LANE/wt/t45/RecoTracker/LSTCore/standalone/analysis/DNN/train_T5_DNN.py:119: RuntimeWarning: invalid value encountered in log10
+  X["logRin"] = np.log10(f["t5_innerRadius"])
+[   99.3s]   chunk_0.root: 57127 T5s, 50 events
+[   99.7s]   chunk_1.root: 63284 T5s, 50 events
+[  100.1s]   chunk_2.root: 60666 T5s, 50 events
+[  100.5s]   chunk_3.root: 57162 T5s, 50 events
+[  100.9s]   chunk_4.root: 53980 T5s, 50 events
+[  101.4s]   chunk_5.root: 58933 T5s, 50 events
+[  101.9s]   chunk_6.root: 57028 T5s, 50 events
+[  102.3s]   chunk_7.root: 59573 T5s, 50 events
+[  102.7s]   chunk_8.root: 69945 T5s, 50 events
+[  103.0s]   chunk_9.root: 48192 T5s, 50 events
+== jet held-out T5s 11630450: kept fraction
+                      fake        prompt       disp1-5      disp5-25  disp25-1e+09
+reference           0.0056        0.4675        0.5434        0.4731        0.4024
+current             0.0023        0.3880        0.4270        0.3398        0.2898
+new_0.9             0.0023        0.4074        0.4559        0.3659        0.3012
+new_0.93            0.0043        0.4886        0.5491        0.4435        0.3815
+new_0.95            0.0074        0.5706        0.6197        0.5149        0.4554
+new_0.97            0.0143        0.6745        0.7196        0.6040        0.5462
+new_0.98            0.0213        0.7388        0.7793        0.6609        0.6099
+new_0.99            0.0376        0.8213        0.8628        0.7380        0.6963
+new_fakes1.2        0.0082        0.5777        0.6225        0.5329        0.4776
+new_fakes1.0        0.0067        0.5503        0.5955        0.5089        0.4492
+new_fakes0.8        0.0051        0.5128        0.5608        0.4781        0.4118
+[  104.1s]   chunk_0.root: 53716 T5s, 2000 events
+[  104.2s]   chunk_1.root: 54551 T5s, 2000 events
+[  104.4s]   chunk_2.root: 53426 T5s, 2000 events
+[  104.5s]   chunk_3.root: 53615 T5s, 2000 events
+[  104.6s]   chunk_4.root: 54758 T5s, 2000 events
+wrote $LANE/official45/wp/t5s43.json
+wrote $LANE/official45/wp/t5s43.md
+wrote $LANE/official45/wp/t5s43_T5NeuralNetworkWeights.h and $LANE/official45/wp/t5s43_kWp.h; inputs in order: ['eta1', 'absPhi1', 'z1', 'r1', 'dEta21', 'dPhi21', 'dZ21', 'dR21', 'dEta32', 'dPhi32', 'dZ32', 'dR32', 'dEta43', 'dPhi43', 'dZ43', 'dR43', 'dEta54', 'dPhi54', 'dZ54', 'dR54', 'logRin', 'logRbridge', 'logRout', 'fake1', 'prompt1', 'disp1', 'fake2', 'prompt2', 'disp2', 'mdDirMeanW', 'mdDirMaxW', 'log1p_nT3OutMid', 'log1p_nT3OutFirst', 'log1p_nMDFirstMod', 'log1p_dcaXY']

@@ -1,0 +1,3 @@
+off t3off/pu/chunk_2 - -i $RELVAL/event_2000.root -n 1000 -p 0.8 -s 4 -v 1 -w 1 --t3dnn --nsplit_jobs 20 --job_index 2
+off t3off/pu/chunk_10 - -i $RELVAL/event_2000.root -n 1000 -p 0.8 -s 4 -v 1 -w 1 --t3dnn --nsplit_jobs 20 --job_index 10
+off t3off/pu/chunk_16 - -i $RELVAL/event_2000.root -n 1000 -p 0.8 -s 4 -v 1 -w 1 --t3dnn --nsplit_jobs 20 --job_index 16

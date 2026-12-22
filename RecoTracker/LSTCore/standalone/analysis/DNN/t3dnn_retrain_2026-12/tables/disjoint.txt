@@ -1,0 +1,12 @@
+HOS ttbar: 10 files, 646 entries, 646 distinct run/lumi/event
+HOS qcd: 20 files, 1000 entries, 1000 distinct run/lumi/event
+d121a trackingNtuple_qcd_PU200_D121_hlt.root: 200 entries, 200 distinct, in HOS ttbar 0, in HOS qcd 0
+d121a trackingNtuple_ttbar_PU200_D121_hlt.root: 203 entries, 203 distinct, in HOS ttbar 0, in HOS qcd 0
+new loss.root: 50 entries, 50 distinct, in HOS ttbar 0, in HOS qcd 0
+new loss.root: 50 entries, 50 distinct, in HOS ttbar 0, in HOS qcd 0
+new loss.root: 50 entries, 50 distinct, in HOS ttbar 0, in HOS qcd 0
+new loss.root: 50 entries, 50 distinct, in HOS ttbar 0, in HOS qcd 0
+new loss.root: 50 entries, 50 distinct, in HOS ttbar 0, in HOS qcd 0
+new loss.root: 50 entries, 50 distinct, in HOS ttbar 0, in HOS qcd 0
+new loss.root: 54 entries, 54 distinct, in HOS ttbar 0, in HOS qcd 0
+new loss.root: 67 entries, 67 distinct, in HOS ttbar 0, in HOS qcd 0

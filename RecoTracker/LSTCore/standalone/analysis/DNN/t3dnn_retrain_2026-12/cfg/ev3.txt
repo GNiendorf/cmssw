@@ -1,0 +1,12 @@
+t4off ev3/t4off/chunk_0 - -i $RELVAL/event_3000.root -n 1000 -p 0.8 -s 4 -v 1 -w 1 --t4 --t4dnn --nsplit_jobs 10 --job_index 0
+t4off ev3/t4off/chunk_1 - -i $RELVAL/event_3000.root -n 1000 -p 0.8 -s 4 -v 1 -w 1 --t4 --t4dnn --nsplit_jobs 10 --job_index 1
+t4off ev3/t4off/chunk_2 - -i $RELVAL/event_3000.root -n 1000 -p 0.8 -s 4 -v 1 -w 1 --t4 --t4dnn --nsplit_jobs 10 --job_index 2
+t4off ev3/t4off/chunk_3 - -i $RELVAL/event_3000.root -n 1000 -p 0.8 -s 4 -v 1 -w 1 --t4 --t4dnn --nsplit_jobs 10 --job_index 3
+t4off ev3/t4off/chunk_4 - -i $RELVAL/event_3000.root -n 1000 -p 0.8 -s 4 -v 1 -w 1 --t4 --t4dnn --nsplit_jobs 10 --job_index 4
+t4off ev3/t4off/chunk_5 - -i $RELVAL/event_3000.root -n 1000 -p 0.8 -s 4 -v 1 -w 1 --t4 --t4dnn --nsplit_jobs 10 --job_index 5
+ref ev3/ref/chunk_0 - -i $RELVAL/event_3000.root -n 1000 -p 0.8 -s 4 -v 1 -w 1 --t4 --t4dnn --nsplit_jobs 10 --job_index 0
+ref ev3/ref/chunk_1 - -i $RELVAL/event_3000.root -n 1000 -p 0.8 -s 4 -v 1 -w 1 --t4 --t4dnn --nsplit_jobs 10 --job_index 1
+ref ev3/ref/chunk_2 - -i $RELVAL/event_3000.root -n 1000 -p 0.8 -s 4 -v 1 -w 1 --t4 --t4dnn --nsplit_jobs 10 --job_index 2
+ref ev3/ref/chunk_3 - -i $RELVAL/event_3000.root -n 1000 -p 0.8 -s 4 -v 1 -w 1 --t4 --t4dnn --nsplit_jobs 10 --job_index 3
+ref ev3/ref/chunk_4 - -i $RELVAL/event_3000.root -n 1000 -p 0.8 -s 4 -v 1 -w 1 --t4 --t4dnn --nsplit_jobs 10 --job_index 4
+ref ev3/ref/chunk_5 - -i $RELVAL/event_3000.root -n 1000 -p 0.8 -s 4 -v 1 -w 1 --t4 --t4dnn --nsplit_jobs 10 --job_index 5

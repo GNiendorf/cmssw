@@ -1,0 +1,9 @@
+events 100 100 ; branches only in one 101 ['t3_betaIn', 't3_centerX', 't3_centerY', 't3_hit_0_detId']
+compared 362 skipped 50 different 0
+t3_pt 4790103 4790103
+t4_pt 13541 13541
+t5_pt 723953 723953
+pT3_pt 108473 108473
+pT5_pt 230387 230387
+pLS_pt 2265818 2265818
+tc_pt 213759 213759

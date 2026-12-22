@@ -2,9 +2,7 @@
 """Train the 3-class T3 DNN (fake / prompt / displaced) with the training core, options and outputs of train_T5_DNN.py;
 replaces train_T3_DNN.ipynb.
 
-Training samples: a -d build (writes the t3x_* DNN-input branches) with the T3 DNN creation cut in
-runTripletConstraintsAndAlgo (Triplet.h, "if (!inference)  // T3-building cut") commented out, run with --t3dnn in
-100-event chunks, on the three samples of the T5 recipe.
+Training samples: README.md; the three samples of the T5 recipe.
 Recipe, where it differs from the T5 one: the classes keep their natural ratio (--natural-weights --no-tier), because
 the T3 scores also rank single T3s against a background far larger than the signal; true T3s of particles below the
 pT that LST can reconstruct are dropped (--min-true-pt); T3s that no track candidate uses count more (--leftover-weight),
@@ -15,8 +13,8 @@ Inputs (--groups, all by default = the order of t3dnn::runInference):
     rz      = r-z residual of the middle anchor hit (asinh)
     density = MDs in the module of each MD (log10(1 + x))
     dca     = dcaXY of the circle through the anchor hits (log10(1 + x), saturated like the T5 input)
-The script checks that the current weights header, evaluated on the rebuilt inputs, reproduces the written T3 scores
-(build with -ffp-contract=off -fno-fast-math for this check to pass at its tolerance).
+The script checks that the current weights header, evaluated on the rebuilt inputs, reproduces the written T3 scores.
+Production model of 2026-12:
   python3 train_T3_DNN.py --lab pu='samples_t3/pu/chunk_*.root' --lab jet='samples_t3/jet/chunk_*.root' \
       --lab gun='samples_t3/gun/chunk_*.root' --share jet=0.25 --share gun=0.02 --flat gun --ref pu --no-tier \
       --natural-weights --min-true-pt 0.85 --leftover-weight 10 --select loss --epochs 60 --batch 32768 --tag sel
@@ -36,7 +34,7 @@ spec.loader.exec_module(tr)
 
 KETA_NORM, KPHI_NORM, KZ_MAX, KR_MAX = 2.5, math.pi, 224.149505, 98.932365  # dnn::t3dnn constants (Common.h)
 KRZ_NORM = 0.1  # dnn::t3dnn::kRzResidual_norm
-KLOG_DCA_MAX = 1.4913617  # log10(1 + 30 cm), dnn::t3dnn::kLogDcaMax
+KLOG_DCA_MAX = 1.4913617  # log10(1 + 30 cm), dnn::kLogDcaMax
 MAX_HITS_IN_TCS = 1  # a T3 left over by the track candidates may share this many hits with them
 K2RINV1GEV = 2.99792458e-3 * 3.8 / 2  # k2Rinv1GeVf
 MATCH_FRAC = 0.75  # a T3 is true if more than this fraction of its hits comes from one simulated track

@@ -1,0 +1,6 @@
+h_ref --epochs 60 --batch 32768 --minpt 0.85 --groups base,mdw,mdsum,nmd,nseg,nconn,rz,dca,z0,type
+h_nat --epochs 60 --batch 32768 --minpt 0.85 --groups base,mdw,mdsum,nmd,nseg,nconn,rz,dca,z0,type --truew 1 --tier 1,1
+h_tw5 --epochs 60 --batch 32768 --minpt 0.85 --groups base,mdw,mdsum,nmd,nseg,nconn,rz,dca,z0,type --truew 5 --tier 1,1
+h_leftnat --epochs 60 --batch 32768 --minpt 0.85 --groups base,mdw,mdsum,nmd,nseg,nconn,rz,dca,z0,type --truew 1 --tier 1,1 --pop left
+h_left10 --epochs 60 --batch 32768 --minpt 0.85 --groups base,mdw,mdsum,nmd,nseg,nconn,rz,dca,z0,type --truew 10 --tier 1,1 --pop left
+h_leftw --epochs 60 --batch 32768 --minpt 0.85 --groups base,mdw,mdsum,nmd,nseg,nconn,rz,dca,z0,type --truew 1 --tier 1,1 --leftw 10

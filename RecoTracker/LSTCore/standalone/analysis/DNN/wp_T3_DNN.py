@@ -2,9 +2,11 @@
 """Creation working point and weights header for a T3 DNN trained by train_T3_DNN.py.
 
 The T3 creation cut (t3dnn::runInference) is one per-bin table on the true-T3 score:
-pass = P(prompt) + P(displaced) > kWp[pt][eta], pt bin = (radius * k2Rinv1GeVf * 2 > 5 GeV), eta bin = 0.25-wide on |eta| of the first anchor hit (last bin open).
-A table with fake fraction x keeps, per bin, x times the fakes that pass the current T3 DNN (scores of the training
-ntuple, cut of Common.h), derived on the held-out (val + test) events of the reference sample of the training split.
+pass = P(prompt) + P(displaced) > kWp[pt][eta], pt bin = (radius * k2Rinv1GeVf * 2 > 5 GeV), eta bin = 0.25-wide on
+|eta| of the first anchor hit (last bin open).
+A table with fake fraction x keeps, per bin, x times the fakes that pass the T3 DNN of the training samples (their
+scores, the cut of --common-h), derived on the held-out (val + test) events of the reference sample of the training
+split. The shipped table is 1.0 with the previous T3 DNN in the samples (README.md).
 --export writes <out>_T3NeuralNetworkWeights.h and <out>_kWp.h; install both with install_T3_WP.py.
   python3 wp_T3_DNN.py --model models/t3dnn_sel.pt --out wp/sel.json --export 1.0
 """
@@ -32,7 +34,8 @@ MIN_PT = 0.9  # the efficiency denominator
 
 
 def pass_current(common_h, scores, ptb, eb):
-    """Decision of the current T3 DNN: one table on P(prompt) + P(displaced), or one on P(prompt) and one on P(displaced)."""
+    """Decision of the T3 DNN of the samples. The T3 DNN before 2026-12, the reference of the shipped table, had two
+    tables, one on P(prompt) and one on P(displaced)."""
     s = open(common_h).read()
     s = s[s.index("namespace t3dnn"):s.index("}  // namespace t3dnn")]
     t = {n: np.array([float(v) for v in re.findall(r"[\d.e+-]+(?=f)", b)]).reshape(2, 10)
@@ -40,18 +43,6 @@ def pass_current(common_h, scores, ptb, eb):
     if "kWp" in t:
         return scores[:, 1] + scores[:, 2] > t["kWp"][ptb, eb]
     return (scores[:, 1] > t["kWp_prompt"][ptb, eb]) | (scores[:, 2] > t["kWp_displaced"][ptb, eb])
-
-
-def table_at_fakes(score, fake, current, ptb, eb, x):
-    """Per bin the cut with x times the fakes of the current DNN."""
-    wp, n = np.zeros((2, 10)), np.zeros((2, 10), int)
-    for i in range(2):
-        for j in range(10):
-            b = fake & (ptb == i) & (eb == j)
-            v = np.sort(score[b])[::-1]
-            n[i, j] = int(x * (current & b).sum())
-            wp[i, j] = v[min(n[i, j], len(v) - 1)]
-    return wp, n
 
 
 def main():
@@ -91,8 +82,9 @@ def main():
         old = np.stack([f["t3_fakeScore"], f["t3_promptScore"], f["t3_displacedScore"]], axis=1)[g]
         cur = pass_current(a.common_h, old, ptb, eb)
         if nm == targs["ref"]:
+            target = wp5.count_bins(fake & cur, ptb, eb)
             for x in a.fakes:
-                tabs[x] = dict(zip(("wp", "n"), table_at_fakes(score, fake, cur, ptb, eb, x)))
+                tabs[x] = dict(zip(("wp", "n"), wp5.table_at_fakes(score, fake, ptb, eb, x * target)))
         classes = {"fake": fake, "prompt": ~fake & sig & (vxy < targs["vxy_split"])}
         classes.update({f"disp{lo:g}-{hi:g}": ~fake & sig & (vxy >= lo) & (vxy < hi) for lo, hi in VXY_BANDS})
         passes = {"current": cur}
@@ -108,8 +100,10 @@ def main():
     print("wrote", a.out)
     if a.md:
         wp5.write_md(res, a.md, "T3 DNN working points",
-                     "Cut: pass = P(prompt) + P(displaced) > kWp[pt][eta]; a table with fake fraction x keeps x times the fakes "
-                     "of the current T3 DNN per bin.", [str(float(x)) for x in a.fakes], ".2e",
+                     "Cut: pass = P(prompt) + P(displaced) > kWp[pt][eta]; a table with fake fraction x keeps x times "
+                     "the fakes of the previous T3 DNN (its scores and cut) per bin. The fake column uses the standard "
+                     "75% matching (t3_isFake). Held-out = val+test events of the training split (PU200 ttbar = pu, "
+                     "jets = jet), un-selected T3 population (DNN cut off).", [str(float(x)) for x in a.fakes], ".2e",
                      "Fakes kept per bin")
         print("wrote", a.md)
     if a.export:

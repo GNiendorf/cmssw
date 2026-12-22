@@ -3,15 +3,14 @@
 
 The T4 creation cut (t4dnn::runInference) is one per-bin table on P(displaced): pass = P(displaced) > kWp[pt][eta],
 pt bin = ((Rin + Rout) * k2Rinv1GeVf > 5 GeV), eta bin = 0.25-wide on |eta| of the first anchor hit (last bin open).
-A pdisp<r> table keeps the fraction r of FULLY matched (pMatched > 0.95) displaced (vxy >= split) T4s per bin; pfake<r>
-tables (1 - P(fake), all fully matched T4s) are printed for comparison only (in 2026-09 they gave the same efficiency
-with +0.9 pp duplicates from prompt T4s). Derived on the held-out events of the reference sample; the retention is
-chosen on the deployed rates (2026-09: pdisp0.9; pdisp0.8 halved the 25-50 cm gain).
+The tables are derived on the held-out events of the reference sample and the choice is made on the deployed rates:
+  * pdisp<r> keeps the fraction r of FULLY matched (pMatched > 0.95) displaced (vxy >= split) T4s per bin;
+  * fakes<x>, only with --ref-run (see wp_T5_DNN.py): x times the fakes of that run per bin. The shipped table is
+    fakes1.0 against the version before the T3 DNN retrain (README.md);
+  * pfake<r> (1 - P(fake), all fully matched T4s) is printed for comparison only: more duplicates from prompt T4s.
 Printed per sample: kept fraction of fakes / prompt / displaced bands for the current table (t4_displacedScore vs kWp)
-and each new table. --export pdisp0.9 writes <out>_T4NeuralNetworkWeights.h (standardisation folded into layer 1) and
+and each new table. --export writes <out>_T4NeuralNetworkWeights.h (standardisation folded into layer 1) and
 <out>_kWp.h; install both with install_T4_WP.py.
-  python3 wp_T4_DNN.py --model models/t4dnn_sel.pt --out wp/t4sel.json --export pdisp0.9
-With --ref-run (see wp_T5_DNN.py) the tables fakes<x> are added: P(displaced) cut at x times the fakes of that run per bin.
   python3 wp_T4_DNN.py --model models/t4dnn_sel.pt --out wp/t4sel.json --export fakes1.0 \
       --ref-run pu='samples/ref/pu/chunk_*.root' --ref-run jet='samples/ref/jet/chunk_*.root'
 """
@@ -19,12 +18,10 @@ import argparse
 import importlib.util
 import json
 import os
-import re
 
 import numpy as np
 
 K2RINV1GEV = 2.99792458e-3 * 3.8 / 2  # k2Rinv1GeVf
-ETA_SIZE, NETA = 0.25, 10
 VXY_BANDS = [(0.1, 1.0), (1.0, 5.0), (5.0, 25.0), (25.0, 1e9)]
 HERE = os.path.dirname(os.path.abspath(__file__))
 
@@ -37,49 +34,6 @@ def load(name):
 
 
 t4, wp5 = load("train_T4_DNN"), load("wp_T5_DNN")
-
-
-def bins(pt, eta):
-    return (pt > 5.0).astype(int), np.minimum((np.abs(eta) / ETA_SIZE).astype(int), NETA - 1)
-
-
-def table(p, sel, ptb, etab, ret):
-    wp, n = np.zeros((2, NETA)), np.zeros((2, NETA), int)
-    for i in range(2):
-        for j in range(NETA):
-            m = sel & (ptb == i) & (etab == j)
-            n[i, j] = m.sum()
-            wp[i, j] = np.quantile(p[m], 1.0 - ret) if n[i, j] else 0.0
-    return wp, n
-
-
-def current_table(common_h):
-    blk = open(common_h).read()
-    blk = blk[blk.index("namespace t4dnn"):]
-    m = re.search(r"kWp\[kPtBins\]\[kEtaBins\]\s*=\s*\{(.*?)\};", blk, re.S)
-    return np.array([float(v) for v in re.findall(r"-?[0-9]*\.?[0-9]+", m.group(1))]).reshape(2, NETA)
-
-
-def write_md(res, path, title, cut_text, keys):
-    """Markdown record of a WP derivation: every table (paste-ready kWp, per-bin row counts) and the held-out kept
-    fractions of every rule (current cut and each table) per sample, as the notebooks' printouts used to keep."""
-    L = [f"# {title}", "", f"Model: `{res['model']}`", "", cut_text, "",
-         "Bins: pt bin 0 = pt < 5 GeV, 1 = pt > 5 GeV; eta bins of 0.25 in |eta| of the first anchor hit (last open).",
-         "", "## Held-out kept fractions (kept/total)", ""]
-    for smp, R in res["samples"].items():
-        cls = list(next(iter(R.values())).keys())
-        L += [f"### {smp}", "", "| rule | " + " | ".join(cls) + " |", "|---" * (len(cls) + 1) + "|"]
-        for rule, d in R.items():
-            L.append(f"| {rule} | " + " | ".join(f"{d[c][0] / max(d[c][1], 1):.4f}" for c in cls) + " |")
-        L.append("")
-    L += ["## Tables", ""]
-    for k in keys:
-        t = res["tables"][k]
-        rows = ",\n    ".join("{" + ", ".join(f"{x:.4f}f" for x in r) + "}" for r in t["wp"])
-        L += [f"### {k}", "", "```cpp", f"HOST_DEVICE_CONSTANT float kWp[kPtBins][kEtaBins] = {{\n    {rows}}};", "```",
-              "", "Fully matched rows per bin (the quantile statistics): " +
-              " / ".join(",".join(str(int(x)) for x in r) for r in t["n"]), ""]
-    open(path, "w").write("\n".join(L) + "\n")
 
 
 def main():
@@ -104,7 +58,7 @@ def main():
                                 torch.nn.Linear(ck["arch"][2], 3))
     model.load_state_dict(ck["state_dict"])
     model.eval()
-    cur = current_table(a.common_h)
+    cur = wp5.current_table(a.common_h, "t4dnn")
     split = targs["vxy_split"]
     res, tabs = dict(model=a.model, retention=a.retention, samples={}), {}
     for nm, pat in labs.items():  # same order and rng draws as the training split
@@ -123,7 +77,7 @@ def main():
         with torch.no_grad():
             p = np.array(torch.softmax(model(torch.tensor(np.ascontiguousarray(((Xm[g] - mu) / sd).astype(np.float32)))),
                                        dim=1).tolist())
-        ptb, eb = bins((f["t4_innerRadius"][g] + f["t4_outerRadius"][g]) * K2RINV1GEV, H[(0, "eta")][g])
+        ptb, eb = wp5.bins((f["t4_innerRadius"][g] + f["t4_outerRadius"][g]) * K2RINV1GEV, H[(0, "eta")][g])
         vxy, fake, full = f["t4_sim_vxy"][g], f["t4_isFake"][g] == 1, f["t4_pMatched"][g] > 0.95
         score = {"pfake": 1.0 - p[:, 0], "pdisp": p[:, 2], "fakes": p[:, 2]}
 
@@ -138,13 +92,13 @@ def main():
                               for c, k in classes_of(fake_r, fr["t4_sim_vxy"]).items()}
         if nm == targs["ref"]:
             if nm in refs:
-                target = wp5.count_bins(fake_r & m, *bins((fr["t4_innerRadius"] + fr["t4_outerRadius"]) * K2RINV1GEV,
-                                                          Hr[(0, "eta")]))
+                pt_r = (fr["t4_innerRadius"] + fr["t4_outerRadius"]) * K2RINV1GEV
+                target = wp5.count_bins(fake_r & m, *wp5.bins(pt_r, Hr[(0, "eta")]))
                 for x in a.fakes:
                     tabs[f"fakes{x}"] = dict(zip(("wp", "n"), wp5.table_at_fakes(p[:, 2], fake, ptb, eb, x * target)))
             for r in a.retention:
-                tabs[f"pdisp{r}"] = dict(zip(("wp", "n"), table(score["pdisp"], full & (vxy >= split), ptb, eb, r)))
-                tabs[f"pfake{r}"] = dict(zip(("wp", "n"), table(score["pfake"], full, ptb, eb, r)))
+                tabs[f"pdisp{r}"] = dict(zip(("wp", "n"), wp5.table(score["pdisp"], full & (vxy >= split), ptb, eb, r)))
+                tabs[f"pfake{r}"] = dict(zip(("wp", "n"), wp5.table(score["pfake"], full, ptb, eb, r)))
         passes = {"current": f["t4_displacedScore"][g] > cur[ptb, eb]}
         passes.update({k: score[k[:5]] > t["wp"][ptb, eb] for k, t in tabs.items()})
         R.update({k: {c: [int((ps & m).sum()), int(m.sum())] for c, m in classes.items()} for k, ps in passes.items()})
@@ -157,38 +111,22 @@ def main():
     json.dump(res, open(a.out, "w"), indent=1)
     print("wrote", a.out)
     if a.md:
-        write_md(res, a.md, "T4 DNN working points", "Cut: pass = P(displaced) > kWp[pt][eta]; pdisp<r> keeps the fraction r of fully matched (pMatched > 0.95, i.e. all 8 hits from one simulated particle) displaced (vxy >= 1 cm) T4s per bin; pfake<r> (1 - P(fake), all fully matched T4s) is for comparison only; fakes<x> lets x times the fakes of the reference run pass per bin (row reference: its T4s in the same events, as a fraction of all T4s without the cut). The fake column uses the standard 75% matching (t4_isFake).", list(tabs))
+        wp5.write_md(res, a.md, "T4 DNN working points",
+                     "Cut: pass = P(displaced) > kWp[pt][eta]; pdisp<r> keeps the fraction r of fully matched "
+                     "(pMatched > 0.95, i.e. all 8 hits from one simulated particle) displaced (vxy >= 1 cm) T4s per "
+                     "bin; pfake<r> (1 - P(fake), all fully matched T4s) is for comparison only; fakes<x> lets x times "
+                     "the fakes of the reference run pass per bin (row reference: its T4s in the same events, as a "
+                     "fraction of all T4s without the cut). The fake column uses the standard 75% matching "
+                     "(t4_isFake).", list(tabs))
         print("wrote", a.md)
     if a.export:
         assert a.export.startswith(("pdisp", "fakes")), "the C++ cut is on P(displaced)"
-        what = f"keeps {a.export[5:]} of fully matched displaced T4s per bin"
-        if a.export.startswith("fakes"):
-            what = "as many fakes as the previous T4 DNN, per bin"
-        sdict = ck["state_dict"]
-        W1, b1 = np.array(sdict["0.weight"].double().tolist()), np.array(sdict["0.bias"].double().tolist())
-        L = [(W1 / sd, b1 - (W1 * (mu / sd)).sum(axis=1))] + \
-            [(np.array(sdict[f"{i}.weight"].double().tolist()), np.array(sdict[f"{i}.bias"].double().tolist()))
-             for i in (2, 4)]
-
-        def carr(v):
-            return ", ".join(f"{x:.8g}f" for x in v)
-        nin, nh = len(names), ck["arch"][1]
-        out = ["#ifndef RecoTracker_LSTCore_src_alpaka_T4NeuralNetworkWeights_h",
-               "#define RecoTracker_LSTCore_src_alpaka_T4NeuralNetworkWeights_h", "", "#include <alpaka/alpaka.hpp>", "",
-               "#include \"FWCore/Utilities/interface/HostDeviceConstant.h\"", "",
-               "namespace ALPAKA_ACCELERATOR_NAMESPACE::lst::dnn::t4dnn {"]
-        for nmL, (W, b), (i, o) in zip(("layer1", "layer2", "output_layer"), L, ((nin, nh), (nh, nh), (nh, 3))):
-            out.append(f"  HOST_DEVICE_CONSTANT float bias_{nmL}[{o}] = {{{carr(b)}}};")
-            out.append(f"  HOST_DEVICE_CONSTANT float wgtT_{nmL}[{i}][{o}] = {{")
-            out += [f"      {{{carr(row)}}}," for row in W.T]
-            out.append("  };")
-        out += ["}  // namespace ALPAKA_ACCELERATOR_NAMESPACE::lst::dnn::t4dnn", "", "#endif", ""]
         base = os.path.splitext(a.out)[0]
-        open(base + "_T4NeuralNetworkWeights.h", "w").write("\n".join(out))
+        wp5.write_header(ck, base + "_T4NeuralNetworkWeights.h", "T4")
         t = tabs[a.export]["wp"]
         rows = ",\n          ".join("{" + ", ".join(f"{x:.4f}f" for x in t[i]) + "}" for i in range(2))
         open(base + "_kWp.h", "w").write(
-            f"      // {what}\n"
+            f"      // smallest displaced score of a T4, per bin\n"
             f"      HOST_DEVICE_CONSTANT float kWp[kPtBins][kEtaBins] = {{\n          {rows}}};\n")
         print("wrote", base + "_T4NeuralNetworkWeights.h and", base + "_kWp.h; inputs in order:", names)
 

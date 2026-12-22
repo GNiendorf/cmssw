@@ -1,0 +1,4 @@
+g_nodens --epochs 60 --batch 65536 --groups base,mds,mdp,mdsum,rz,dca,z0,type
+g_tier1 --epochs 60 --batch 65536 --groups base,mds,mdp,mdsum,nmd,nseg,nconn,rz,dca,z0,type --tier 1,1
+g_pu --epochs 60 --batch 65536 --groups base,mds,mdp,mdsum,nmd,nseg,nconn,rz,dca,z0,type --share jet=0.0 --share gun=0.02
+g_ls --epochs 60 --batch 65536 --groups base,mds,mdp,mdsum,nmd,nseg,nconn,rz,dca,z0,type --seed 43

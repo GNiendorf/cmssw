@@ -1,0 +1,4 @@
+m_mdw --minpt 0.85 --truew 1 --tier 1,1 --leftw 10 --batch 32768 --epochs 60 --groups base,mdw
+m_mdwrz --minpt 0.85 --truew 1 --tier 1,1 --leftw 10 --batch 32768 --epochs 60 --groups base,mdw,rz
+m_mdwrztype --minpt 0.85 --truew 1 --tier 1,1 --leftw 10 --batch 32768 --epochs 60 --groups base,mdw,rz,type
+m_mdwtype --minpt 0.85 --truew 1 --tier 1,1 --leftw 10 --batch 32768 --epochs 60 --groups base,mdw,type

@@ -1,0 +1,4 @@
+v1c v1c/d121a_ttbar/on_0 - -i $LANE/../../pr299_kernels/samples/trackingNtuple_ttbar_PU200_D121_hlt.root -n 200 -p 0.8 -2 -3 -s 5 -v 1 -w 1 --nsplit_jobs 2 --job_index 0
+v1c v1c/d121a_qcd/on_0 - -i $LANE/../../pr299_kernels/samples/trackingNtuple_qcd_PU200_D121_hlt.root -n 200 -p 0.8 -2 -3 -s 5 -v 1 -w 1 --nsplit_jobs 2 --job_index 0
+v1c v1c/d121b_ttbar/on_0 - -i $LANE/samples/hlt/ttbar/jobs/de923b86/loss.root -n -1 -p 0.8 -2 -3 -s 5 -v 1 -w 1
+v1c v1c/d121b_qcd/on_0 - -i $LANE/samples/hlt/qcd/jobs/06e0fec9/loss.root -n -1 -p 0.8 -2 -3 -s 5 -v 1 -w 1

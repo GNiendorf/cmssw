@@ -1,0 +1,4 @@
+b_nmd43 --minpt 0.85 --truew 1 --tier 1,1 --leftw 10 --batch 32768 --epochs 60 --seed 43 --groups base,mdw,rz,nmd
+b_nmddca --minpt 0.85 --truew 1 --tier 1,1 --leftw 10 --batch 32768 --epochs 60 --groups base,mdw,rz,nmd,dca
+b_nmdnconn --minpt 0.85 --truew 1 --tier 1,1 --leftw 10 --batch 32768 --epochs 60 --groups base,mdw,rz,nmd,nconn
+b_nmddca43 --minpt 0.85 --truew 1 --tier 1,1 --leftw 10 --batch 32768 --epochs 60 --seed 43 --groups base,mdw,rz,nmd,dca

@@ -1,0 +1,4 @@
+f_i --epochs 60 --batch 65536 --groups base
+f_ii --epochs 60 --batch 65536 --groups base,mdw,mdsum,nmd,nseg,nconn,rz,dca,z0,type
+f_iiS --epochs 60 --batch 65536 --groups base,mds,mdp,mdsum,nmd,nseg,nconn,rz,dca,z0,type
+f_iii --epochs 60 --batch 65536 --groups base,mds,mdp,mdsum,nmd,nseg,nconn,rz,dca,z0,type --hidden 256 --layers 4

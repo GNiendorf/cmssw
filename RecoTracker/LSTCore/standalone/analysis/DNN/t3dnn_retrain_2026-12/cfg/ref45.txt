@@ -1,0 +1,30 @@
+ref ref/pu/chunk_0 - -i $RELVAL/event_2000.root -n 1000 -p 0.8 -s 3 -v 1 -w 1 --t5 --t5dnn --t4 --t4dnn --nsplit_jobs 20 --job_index 0
+ref ref/pu/chunk_1 - -i $RELVAL/event_2000.root -n 1000 -p 0.8 -s 3 -v 1 -w 1 --t5 --t5dnn --t4 --t4dnn --nsplit_jobs 20 --job_index 1
+ref ref/pu/chunk_2 - -i $RELVAL/event_2000.root -n 1000 -p 0.8 -s 3 -v 1 -w 1 --t5 --t5dnn --t4 --t4dnn --nsplit_jobs 20 --job_index 2
+ref ref/pu/chunk_3 - -i $RELVAL/event_2000.root -n 1000 -p 0.8 -s 3 -v 1 -w 1 --t5 --t5dnn --t4 --t4dnn --nsplit_jobs 20 --job_index 3
+ref ref/pu/chunk_4 - -i $RELVAL/event_2000.root -n 1000 -p 0.8 -s 3 -v 1 -w 1 --t5 --t5dnn --t4 --t4dnn --nsplit_jobs 20 --job_index 4
+ref ref/pu/chunk_5 - -i $RELVAL/event_2000.root -n 1000 -p 0.8 -s 3 -v 1 -w 1 --t5 --t5dnn --t4 --t4dnn --nsplit_jobs 20 --job_index 5
+ref ref/pu/chunk_6 - -i $RELVAL/event_2000.root -n 1000 -p 0.8 -s 3 -v 1 -w 1 --t5 --t5dnn --t4 --t4dnn --nsplit_jobs 20 --job_index 6
+ref ref/pu/chunk_7 - -i $RELVAL/event_2000.root -n 1000 -p 0.8 -s 3 -v 1 -w 1 --t5 --t5dnn --t4 --t4dnn --nsplit_jobs 20 --job_index 7
+ref ref/pu/chunk_8 - -i $RELVAL/event_2000.root -n 1000 -p 0.8 -s 3 -v 1 -w 1 --t5 --t5dnn --t4 --t4dnn --nsplit_jobs 20 --job_index 8
+ref ref/pu/chunk_9 - -i $RELVAL/event_2000.root -n 1000 -p 0.8 -s 3 -v 1 -w 1 --t5 --t5dnn --t4 --t4dnn --nsplit_jobs 20 --job_index 9
+ref ref/pu/chunk_10 - -i $RELVAL/event_2000.root -n 1000 -p 0.8 -s 3 -v 1 -w 1 --t5 --t5dnn --t4 --t4dnn --nsplit_jobs 20 --job_index 10
+ref ref/pu/chunk_11 - -i $RELVAL/event_2000.root -n 1000 -p 0.8 -s 3 -v 1 -w 1 --t5 --t5dnn --t4 --t4dnn --nsplit_jobs 20 --job_index 11
+ref ref/pu/chunk_12 - -i $RELVAL/event_2000.root -n 1000 -p 0.8 -s 3 -v 1 -w 1 --t5 --t5dnn --t4 --t4dnn --nsplit_jobs 20 --job_index 12
+ref ref/pu/chunk_13 - -i $RELVAL/event_2000.root -n 1000 -p 0.8 -s 3 -v 1 -w 1 --t5 --t5dnn --t4 --t4dnn --nsplit_jobs 20 --job_index 13
+ref ref/pu/chunk_14 - -i $RELVAL/event_2000.root -n 1000 -p 0.8 -s 3 -v 1 -w 1 --t5 --t5dnn --t4 --t4dnn --nsplit_jobs 20 --job_index 14
+ref ref/pu/chunk_15 - -i $RELVAL/event_2000.root -n 1000 -p 0.8 -s 3 -v 1 -w 1 --t5 --t5dnn --t4 --t4dnn --nsplit_jobs 20 --job_index 15
+ref ref/pu/chunk_16 - -i $RELVAL/event_2000.root -n 1000 -p 0.8 -s 3 -v 1 -w 1 --t5 --t5dnn --t4 --t4dnn --nsplit_jobs 20 --job_index 16
+ref ref/pu/chunk_17 - -i $RELVAL/event_2000.root -n 1000 -p 0.8 -s 3 -v 1 -w 1 --t5 --t5dnn --t4 --t4dnn --nsplit_jobs 20 --job_index 17
+ref ref/pu/chunk_18 - -i $RELVAL/event_2000.root -n 1000 -p 0.8 -s 3 -v 1 -w 1 --t5 --t5dnn --t4 --t4dnn --nsplit_jobs 20 --job_index 18
+ref ref/pu/chunk_19 - -i $RELVAL/event_2000.root -n 1000 -p 0.8 -s 3 -v 1 -w 1 --t5 --t5dnn --t4 --t4dnn --nsplit_jobs 20 --job_index 19
+ref ref/jet/chunk_0 - -i $JETS/trackingNtuple_jets_1000.root -n 500 -p 0.8 -s 3 -v 1 -w 1 -J --t5 --t5dnn --t4 --t4dnn --nsplit_jobs 10 --job_index 0
+ref ref/jet/chunk_1 - -i $JETS/trackingNtuple_jets_1000.root -n 500 -p 0.8 -s 3 -v 1 -w 1 -J --t5 --t5dnn --t4 --t4dnn --nsplit_jobs 10 --job_index 1
+ref ref/jet/chunk_2 - -i $JETS/trackingNtuple_jets_1000.root -n 500 -p 0.8 -s 3 -v 1 -w 1 -J --t5 --t5dnn --t4 --t4dnn --nsplit_jobs 10 --job_index 2
+ref ref/jet/chunk_3 - -i $JETS/trackingNtuple_jets_1000.root -n 500 -p 0.8 -s 3 -v 1 -w 1 -J --t5 --t5dnn --t4 --t4dnn --nsplit_jobs 10 --job_index 3
+ref ref/jet/chunk_4 - -i $JETS/trackingNtuple_jets_1000.root -n 500 -p 0.8 -s 3 -v 1 -w 1 -J --t5 --t5dnn --t4 --t4dnn --nsplit_jobs 10 --job_index 4
+ref ref/jet/chunk_5 - -i $JETS/trackingNtuple_jets_1000.root -n 500 -p 0.8 -s 3 -v 1 -w 1 -J --t5 --t5dnn --t4 --t4dnn --nsplit_jobs 10 --job_index 5
+ref ref/jet/chunk_6 - -i $JETS/trackingNtuple_jets_1000.root -n 500 -p 0.8 -s 3 -v 1 -w 1 -J --t5 --t5dnn --t4 --t4dnn --nsplit_jobs 10 --job_index 6
+ref ref/jet/chunk_7 - -i $JETS/trackingNtuple_jets_1000.root -n 500 -p 0.8 -s 3 -v 1 -w 1 -J --t5 --t5dnn --t4 --t4dnn --nsplit_jobs 10 --job_index 7
+ref ref/jet/chunk_8 - -i $JETS/trackingNtuple_jets_1000.root -n 500 -p 0.8 -s 3 -v 1 -w 1 -J --t5 --t5dnn --t4 --t4dnn --nsplit_jobs 10 --job_index 8
+ref ref/jet/chunk_9 - -i $JETS/trackingNtuple_jets_1000.root -n 500 -p 0.8 -s 3 -v 1 -w 1 -J --t5 --t5dnn --t4 --t4dnn --nsplit_jobs 10 --job_index 9

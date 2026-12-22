@@ -1,0 +1,88 @@
+[    4.8s] groups ['base', 't3raw', 'mddir', 'density', 'dca'] -> 33 inputs; samples ['pu', 'jet', 'gun']; shares {'jet': 0.25, 'gun': 0.02}; flat ['gun']
+[    4.8s] loading pu: $LANE/samples/t4off/pu/chunk_*.root
+[    6.9s]   chunk_0.root: 47204 T4s, 50 events
+[    7.5s]   chunk_1.root: 42998 T4s, 50 events
+[    8.0s]   chunk_10.root: 50795 T4s, 50 events
+[    8.6s]   chunk_11.root: 42051 T4s, 50 events
+[    9.3s]   chunk_12.root: 52643 T4s, 50 events
+[    9.9s]   chunk_13.root: 45698 T4s, 50 events
+[   10.4s]   chunk_14.root: 40549 T4s, 50 events
+[   11.2s]   chunk_15.root: 51252 T4s, 50 events
+[   12.2s]   chunk_16.root: 45454 T4s, 50 events
+[   12.9s]   chunk_17.root: 41169 T4s, 50 events
+[   13.5s]   chunk_18.root: 40396 T4s, 50 events
+[   14.1s]   chunk_19.root: 53748 T4s, 50 events
+[   14.7s]   chunk_2.root: 45542 T4s, 50 events
+[   15.3s]   chunk_3.root: 41278 T4s, 50 events
+[   16.0s]   chunk_4.root: 44728 T4s, 50 events
+[   16.7s]   chunk_5.root: 43345 T4s, 50 events
+[   17.3s]   chunk_6.root: 45530 T4s, 50 events
+[   18.0s]   chunk_7.root: 41534 T4s, 50 events
+[   18.7s]   chunk_8.root: 50445 T4s, 50 events
+[   19.4s]   chunk_9.root: 45563 T4s, 50 events
+[   21.6s]   pu: current-DNN parity on the rebuilt inputs: max |diff| 1.75e-05, 1.00000 within 1e-4
+[   22.2s]   pu: rows 911922 (fake 777615, prompt 87329, displaced 46978), events 1000
+[   22.2s] loading jet: $LANE/samples/t4off/jet/chunk_*.root
+[   22.8s]   chunk_0.root: 552702 T4s, 50 events
+[   23.5s]   chunk_1.root: 819707 T4s, 50 events
+[   25.1s]   chunk_2.root: 694842 T4s, 50 events
+[   26.4s]   chunk_3.root: 731735 T4s, 50 events
+[   27.3s]   chunk_4.root: 776632 T4s, 50 events
+[   28.3s]   chunk_5.root: 939376 T4s, 50 events
+[   29.0s]   chunk_6.root: 800751 T4s, 50 events
+[   29.8s]   chunk_7.root: 797198 T4s, 50 events
+[   30.5s]   chunk_8.root: 742032 T4s, 50 events
+[   31.2s]   chunk_9.root: 532012 T4s, 50 events
+[   67.7s]   jet: current-DNN parity on the rebuilt inputs: max |diff| 2.01e-05, 1.00000 within 1e-4
+[   70.3s]   jet: dropping 285 rows with non-finite inputs
+[   71.7s]   jet: rows 7386702 (fake 7379801, prompt 1443, displaced 5458), events 500
+[   71.7s] loading gun: $LANE/samples/t4off/gun/chunk_*.root
+[   71.8s]   chunk_0.root: 652 T4s, 2000 events
+[   71.9s]   chunk_1.root: 570 T4s, 2000 events
+[   72.1s]   chunk_2.root: 770 T4s, 2000 events
+[   72.3s]   chunk_3.root: 690 T4s, 2000 events
+[   72.5s]   chunk_4.root: 637 T4s, 2000 events
+[   72.6s]   gun: current-DNN parity on the rebuilt inputs: max |diff| 1.40e-05, 1.00000 within 1e-4
+[   72.6s]   gun: dropping 4 rows with non-finite inputs
+[   72.6s]   gun: rows 3315 (fake 39, prompt 35, displaced 3241), events 1372
+[   72.6s] train loss-weight shares: pu 0.730, jet 0.250, gun 0.020
+[   72.7s] train loss-weight by class (fake/prompt/disp): 0.490/0.262/0.248
+[   74.5s] train rows 5116969; val rows pu 174720, jet 1411187, gun 650
+[   80.6s] ep   0 loss 0.46374 sel 0.96578 best 0.96578@0 | pu P0.9735 D0.9658 jet P0.9963 D0.9654 gun P1.0000 D0.9918
+[   88.3s] ep  10 loss 0.35184 sel 0.97307 best 0.97337@9 | pu P0.9784 D0.9731 jet P0.9967 D0.9672 gun P1.0000 D0.9932
+[   95.7s] ep  20 loss 0.33863 sel 0.97444 best 0.97481@18 | pu P0.9798 D0.9744 jet P0.9967 D0.9735 gun P1.0000 D0.9933
+[  102.9s] ep  30 loss 0.33213 sel 0.97557 best 0.97557@30 | pu P0.9799 D0.9756 jet P0.9968 D0.9729 gun P1.0000 D0.9937
+[  108.6s] ep  40 loss 0.32786 sel 0.97521 best 0.97581@31 | pu P0.9800 D0.9752 jet P0.9970 D0.9739 gun P1.0000 D0.9933
+[  113.5s] ep  50 loss 0.32432 sel 0.97589 best 0.97619@47 | pu P0.9802 D0.9759 jet P0.9969 D0.9738 gun P1.0000 D0.9961
+[  117.9s] ep  60 loss 0.32158 sel 0.97588 best 0.97619@47 | pu P0.9800 D0.9759 jet P0.9970 D0.9734 gun P1.0000 D0.9935
+[  122.1s] ep  70 loss 0.31941 sel 0.97549 best 0.97619@47 | pu P0.9801 D0.9755 jet P0.9970 D0.9752 gun P1.0000 D0.9947
+[  126.4s] ep  80 loss 0.31758 sel 0.97577 best 0.97625@72 | pu P0.9799 D0.9758 jet P0.9969 D0.9750 gun P1.0000 D0.9938
+[  130.7s] ep  90 loss 0.31643 sel 0.97545 best 0.97629@83 | pu P0.9799 D0.9754 jet P0.9967 D0.9730 gun P1.0000 D0.9948
+[  135.6s] ep 100 loss 0.31399 sel 0.97598 best 0.97652@97 | pu P0.9800 D0.9760 jet P0.9965 D0.9725 gun P1.0000 D0.9929
+[  140.4s] ep 110 loss 0.31282 sel 0.97540 best 0.97652@97 | pu P0.9801 D0.9754 jet P0.9964 D0.9753 gun P1.0000 D0.9930
+[  145.3s] ep 120 loss 0.31245 sel 0.97653 best 0.97656@113 | pu P0.9801 D0.9765 jet P0.9966 D0.9756 gun P1.0000 D0.9927
+[  150.1s] ep 130 loss 0.31080 sel 0.97629 best 0.97656@113 | pu P0.9802 D0.9763 jet P0.9966 D0.9717 gun P1.0000 D0.9926
+[  155.2s] ep 140 loss 0.30976 sel 0.97528 best 0.97656@113 | pu P0.9802 D0.9753 jet P0.9964 D0.9732 gun P1.0000 D0.9926
+[  160.3s] ep 150 loss 0.30814 sel 0.97617 best 0.97662@141 | pu P0.9802 D0.9762 jet P0.9965 D0.9741 gun P1.0000 D0.9922
+[  165.1s] ep 160 loss 0.30758 sel 0.97606 best 0.97662@141 | pu P0.9801 D0.9761 jet P0.9961 D0.9746 gun P1.0000 D0.9925
+[  170.4s] ep 170 loss 0.30659 sel 0.97619 best 0.97662@141 | pu P0.9804 D0.9762 jet P0.9966 D0.9737 gun P1.0000 D0.9926
+[  175.7s] ep 180 loss 0.30532 sel 0.97621 best 0.97662@141 | pu P0.9803 D0.9762 jet P0.9963 D0.9709 gun P1.0000 D0.9926
+[  180.9s] ep 190 loss 0.30453 sel 0.97612 best 0.97662@141 | pu P0.9802 D0.9761 jet P0.9965 D0.9740 gun P1.0000 D0.9924
+[  186.1s] ep 200 loss 0.30336 sel 0.97603 best 0.97662@141 | pu P0.9803 D0.9760 jet P0.9963 D0.9742 gun P1.0000 D0.9921
+[  191.3s] ep 210 loss 0.30219 sel 0.97615 best 0.97662@141 | pu P0.9803 D0.9762 jet P0.9963 D0.9738 gun P1.0000 D0.9925
+[  196.7s] ep 220 loss 0.30184 sel 0.97626 best 0.97662@141 | pu P0.9802 D0.9763 jet P0.9963 D0.9739 gun P1.0000 D0.9922
+[  201.9s] ep 230 loss 0.30112 sel 0.97599 best 0.97662@141 | pu P0.9802 D0.9760 jet P0.9962 D0.9734 gun P1.0000 D0.9925
+[  206.8s] ep 240 loss 0.30053 sel 0.97624 best 0.97662@141 | pu P0.9804 D0.9762 jet P0.9963 D0.9754 gun P1.0000 D0.9927
+[  211.1s] ep 250 loss 0.30005 sel 0.97621 best 0.97662@141 | pu P0.9803 D0.9762 jet P0.9962 D0.9742 gun P1.0000 D0.9925
+[  215.9s] ep 260 loss 0.29953 sel 0.97605 best 0.97662@141 | pu P0.9803 D0.9760 jet P0.9963 D0.9740 gun P1.0000 D0.9925
+[  221.2s] ep 270 loss 0.29920 sel 0.97617 best 0.97662@141 | pu P0.9803 D0.9762 jet P0.9963 D0.9742 gun P1.0000 D0.9925
+[  226.5s] ep 280 loss 0.29896 sel 0.97618 best 0.97662@141 | pu P0.9803 D0.9762 jet P0.9962 D0.9743 gun P1.0000 D0.9925
+[  231.6s] ep 290 loss 0.29878 sel 0.97618 best 0.97662@141 | pu P0.9803 D0.9762 jet P0.9962 D0.9742 gun P1.0000 D0.9926
+[  235.8s] ep 299 loss 0.29874 sel 0.97617 best 0.97662@141 | pu P0.9803 D0.9762 jet P0.9962 D0.9740 gun P1.0000 D0.9927
+[  236.5s] group permutation importance (AUC drop P/D per sample):
+[  236.5s]   base     pu +0.0462/+0.0879 jet +0.0031/+0.0620 gun +0.0000/+0.0127
+[  236.5s]   t3raw    pu +0.0503/+0.0399 jet +0.0042/+0.0413 gun +0.0000/+0.0006
+[  236.5s]   mddir    pu +0.0057/+0.0465 jet +0.0030/+0.0381 gun +0.0000/+0.0004
+[  236.5s]   density  pu +0.0066/+0.0083 jet +0.0044/+0.0039 gun +0.0000/-0.0008
+[  236.5s]   dca      pu +0.0812/+0.0143 jet +0.2219/+0.0536 gun +0.1923/+0.0008
+[  236.5s] saved $LANE/official45/models/t4dnn_t4s44.pt ; best epoch 141, selector 0.97662

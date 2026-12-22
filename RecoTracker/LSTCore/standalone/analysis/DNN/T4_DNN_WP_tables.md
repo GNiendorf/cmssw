@@ -62,7 +62,7 @@ HOST_DEVICE_CONSTANT float kWp[kPtBins][kEtaBins] = {
     {0.0052f, 0.4926f, 0.2209f, 0.2227f, 0.0383f, 0.0087f, 0.1442f, 0.0814f, 0.5259f, 0.0300f}};
 ```
 
-Fully matched rows per bin (the quantile statistics): 4558,2899,1749,944,2892,1615,1713,4185,2533,3093 / 733,66,97,44,356,375,214,769,109,184
+Rows per bin (the statistics of the threshold): 4558,2899,1749,944,2892,1615,1713,4185,2533,3093 / 733,66,97,44,356,375,214,769,109,184
 
 ### fakes1.0
 
@@ -72,7 +72,7 @@ HOST_DEVICE_CONSTANT float kWp[kPtBins][kEtaBins] = {
     {0.0089f, 0.5285f, 0.2610f, 0.2909f, 0.0536f, 0.0202f, 0.1859f, 0.1084f, 0.5962f, 0.0514f}};
 ```
 
-Fully matched rows per bin (the quantile statistics): 3799,2416,1458,787,2410,1346,1428,3488,2111,2578 / 611,55,81,37,297,313,179,641,91,154
+Rows per bin (the statistics of the threshold): 3799,2416,1458,787,2410,1346,1428,3488,2111,2578 / 611,55,81,37,297,313,179,641,91,154
 
 ### fakes0.8
 
@@ -82,7 +82,7 @@ HOST_DEVICE_CONSTANT float kWp[kPtBins][kEtaBins] = {
     {0.0167f, 0.6085f, 0.3268f, 0.3707f, 0.0741f, 0.0472f, 0.2463f, 0.1447f, 0.6549f, 0.1031f}};
 ```
 
-Fully matched rows per bin (the quantile statistics): 3039,1932,1166,629,1928,1076,1142,2790,1688,2062 / 488,44,64,29,237,250,143,512,72,123
+Rows per bin (the statistics of the threshold): 3039,1932,1166,629,1928,1076,1142,2790,1688,2062 / 488,44,64,29,237,250,143,512,72,123
 
 ### pdisp0.8
 
@@ -92,7 +92,7 @@ HOST_DEVICE_CONSTANT float kWp[kPtBins][kEtaBins] = {
     {0.0448f, 0.7726f, 0.3388f, 0.6593f, 0.3731f, 0.5041f, 0.2577f, 0.2429f, 0.3360f, 0.1186f}};
 ```
 
-Fully matched rows per bin (the quantile statistics): 678,876,1096,1146,1076,744,2224,2362,1934,3055 / 35,20,14,13,18,18,52,88,37,21
+Rows per bin (the statistics of the threshold): 678,876,1096,1146,1076,744,2224,2362,1934,3055 / 35,20,14,13,18,18,52,88,37,21
 
 ### pfake0.8
 
@@ -102,7 +102,7 @@ HOST_DEVICE_CONSTANT float kWp[kPtBins][kEtaBins] = {
     {0.1131f, 0.3105f, 0.2280f, 0.3150f, 0.1575f, 0.6320f, 0.6623f, 0.6899f, 0.5320f, 0.5713f}};
 ```
 
-Fully matched rows per bin (the quantile statistics): 2001,2200,2334,1818,1975,1328,3809,5143,5644,15870 / 65,59,33,32,48,57,135,169,87,168
+Rows per bin (the statistics of the threshold): 2001,2200,2334,1818,1975,1328,3809,5143,5644,15870 / 65,59,33,32,48,57,135,169,87,168
 
 ### pdisp0.9
 
@@ -112,7 +112,7 @@ HOST_DEVICE_CONSTANT float kWp[kPtBins][kEtaBins] = {
     {0.0228f, 0.5892f, 0.0385f, 0.6191f, 0.2485f, 0.0382f, 0.1459f, 0.1734f, 0.2364f, 0.0646f}};
 ```
 
-Fully matched rows per bin (the quantile statistics): 678,876,1096,1146,1076,744,2224,2362,1934,3055 / 35,20,14,13,18,18,52,88,37,21
+Rows per bin (the statistics of the threshold): 678,876,1096,1146,1076,744,2224,2362,1934,3055 / 35,20,14,13,18,18,52,88,37,21
 
 ### pfake0.9
 
@@ -122,7 +122,7 @@ HOST_DEVICE_CONSTANT float kWp[kPtBins][kEtaBins] = {
     {0.0583f, 0.0631f, 0.0564f, 0.2278f, 0.0742f, 0.4227f, 0.4650f, 0.5440f, 0.3040f, 0.2961f}};
 ```
 
-Fully matched rows per bin (the quantile statistics): 2001,2200,2334,1818,1975,1328,3809,5143,5644,15870 / 65,59,33,32,48,57,135,169,87,168
+Rows per bin (the statistics of the threshold): 2001,2200,2334,1818,1975,1328,3809,5143,5644,15870 / 65,59,33,32,48,57,135,169,87,168
 
 ### pdisp0.95
 
@@ -132,7 +132,7 @@ HOST_DEVICE_CONSTANT float kWp[kPtBins][kEtaBins] = {
     {0.0149f, 0.0025f, 0.0047f, 0.3729f, 0.0210f, 0.0004f, 0.0590f, 0.1014f, 0.1298f, 0.0278f}};
 ```
 
-Fully matched rows per bin (the quantile statistics): 678,876,1096,1146,1076,744,2224,2362,1934,3055 / 35,20,14,13,18,18,52,88,37,21
+Rows per bin (the statistics of the threshold): 678,876,1096,1146,1076,744,2224,2362,1934,3055 / 35,20,14,13,18,18,52,88,37,21
 
 ### pfake0.95
 
@@ -142,7 +142,7 @@ HOST_DEVICE_CONSTANT float kWp[kPtBins][kEtaBins] = {
     {0.0364f, 0.0079f, 0.0249f, 0.1245f, 0.0592f, 0.2454f, 0.3239f, 0.4629f, 0.2145f, 0.1988f}};
 ```
 
-Fully matched rows per bin (the quantile statistics): 2001,2200,2334,1818,1975,1328,3809,5143,5644,15870 / 65,59,33,32,48,57,135,169,87,168
+Rows per bin (the statistics of the threshold): 2001,2200,2334,1818,1975,1328,3809,5143,5644,15870 / 65,59,33,32,48,57,135,169,87,168
 
 ### pdisp0.97
 
@@ -152,7 +152,7 @@ HOST_DEVICE_CONSTANT float kWp[kPtBins][kEtaBins] = {
     {0.0079f, 0.0025f, 0.0030f, 0.2300f, 0.0143f, 0.0003f, 0.0198f, 0.0925f, 0.1245f, 0.0264f}};
 ```
 
-Fully matched rows per bin (the quantile statistics): 678,876,1096,1146,1076,744,2224,2362,1934,3055 / 35,20,14,13,18,18,52,88,37,21
+Rows per bin (the statistics of the threshold): 678,876,1096,1146,1076,744,2224,2362,1934,3055 / 35,20,14,13,18,18,52,88,37,21
 
 ### pfake0.97
 
@@ -162,7 +162,7 @@ HOST_DEVICE_CONSTANT float kWp[kPtBins][kEtaBins] = {
     {0.0309f, 0.0023f, 0.0210f, 0.0647f, 0.0378f, 0.0780f, 0.1463f, 0.4216f, 0.1745f, 0.1775f}};
 ```
 
-Fully matched rows per bin (the quantile statistics): 2001,2200,2334,1818,1975,1328,3809,5143,5644,15870 / 65,59,33,32,48,57,135,169,87,168
+Rows per bin (the statistics of the threshold): 2001,2200,2334,1818,1975,1328,3809,5143,5644,15870 / 65,59,33,32,48,57,135,169,87,168
 
 ### pdisp0.98
 
@@ -172,7 +172,7 @@ HOST_DEVICE_CONSTANT float kWp[kPtBins][kEtaBins] = {
     {0.0074f, 0.0024f, 0.0021f, 0.1585f, 0.0109f, 0.0003f, 0.0164f, 0.0730f, 0.1224f, 0.0257f}};
 ```
 
-Fully matched rows per bin (the quantile statistics): 678,876,1096,1146,1076,744,2224,2362,1934,3055 / 35,20,14,13,18,18,52,88,37,21
+Rows per bin (the statistics of the threshold): 678,876,1096,1146,1076,744,2224,2362,1934,3055 / 35,20,14,13,18,18,52,88,37,21
 
 ### pfake0.98
 
@@ -182,7 +182,7 @@ HOST_DEVICE_CONSTANT float kWp[kPtBins][kEtaBins] = {
     {0.0211f, 0.0015f, 0.0150f, 0.0610f, 0.0266f, 0.0170f, 0.1174f, 0.3594f, 0.1476f, 0.1583f}};
 ```
 
-Fully matched rows per bin (the quantile statistics): 2001,2200,2334,1818,1975,1328,3809,5143,5644,15870 / 65,59,33,32,48,57,135,169,87,168
+Rows per bin (the statistics of the threshold): 2001,2200,2334,1818,1975,1328,3809,5143,5644,15870 / 65,59,33,32,48,57,135,169,87,168
 
 ### pdisp0.99
 
@@ -192,7 +192,7 @@ HOST_DEVICE_CONSTANT float kWp[kPtBins][kEtaBins] = {
     {0.0071f, 0.0024f, 0.0013f, 0.0870f, 0.0075f, 0.0003f, 0.0123f, 0.0442f, 0.1204f, 0.0250f}};
 ```
 
-Fully matched rows per bin (the quantile statistics): 678,876,1096,1146,1076,744,2224,2362,1934,3055 / 35,20,14,13,18,18,52,88,37,21
+Rows per bin (the statistics of the threshold): 678,876,1096,1146,1076,744,2224,2362,1934,3055 / 35,20,14,13,18,18,52,88,37,21
 
 ### pfake0.99
 
@@ -202,5 +202,5 @@ HOST_DEVICE_CONSTANT float kWp[kPtBins][kEtaBins] = {
     {0.0161f, 0.0010f, 0.0089f, 0.0572f, 0.0263f, 0.0032f, 0.0973f, 0.3430f, 0.1240f, 0.1375f}};
 ```
 
-Fully matched rows per bin (the quantile statistics): 2001,2200,2334,1818,1975,1328,3809,5143,5644,15870 / 65,59,33,32,48,57,135,169,87,168
+Rows per bin (the statistics of the threshold): 2001,2200,2334,1818,1975,1328,3809,5143,5644,15870 / 65,59,33,32,48,57,135,169,87,168
 
