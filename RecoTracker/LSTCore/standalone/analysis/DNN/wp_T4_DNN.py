@@ -11,6 +11,9 @@ Printed per sample: kept fraction of fakes / prompt / displaced bands for the cu
 and each new table. --export pdisp0.9 writes <out>_T4NeuralNetworkWeights.h (standardisation folded into layer 1) and
 <out>_kWp.h; install both with install_T4_WP.py.
   python3 wp_T4_DNN.py --model models/t4dnn_sel.pt --out wp/t4sel.json --export pdisp0.9
+With --ref-run (see wp_T5_DNN.py) the tables fakes<x> are added: P(displaced) cut at x times the fakes of that run per bin.
+  python3 wp_T4_DNN.py --model models/t4dnn_sel.pt --out wp/t4sel.json --export fakes1.0 \
+      --ref-run pu='samples/ref/pu/chunk_*.root' --ref-run jet='samples/ref/jet/chunk_*.root'
 """
 import argparse
 import importlib.util
@@ -24,9 +27,16 @@ K2RINV1GEV = 2.99792458e-3 * 3.8 / 2  # k2Rinv1GeVf
 ETA_SIZE, NETA = 0.25, 10
 VXY_BANDS = [(0.1, 1.0), (1.0, 5.0), (5.0, 25.0), (25.0, 1e9)]
 HERE = os.path.dirname(os.path.abspath(__file__))
-spec = importlib.util.spec_from_file_location("t4train", os.path.join(HERE, "train_T4_DNN.py"))
-t4 = importlib.util.module_from_spec(spec)
-spec.loader.exec_module(t4)
+
+
+def load(name):
+    spec = importlib.util.spec_from_file_location(name, os.path.join(HERE, name + ".py"))
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    return mod
+
+
+t4, wp5 = load("train_T4_DNN"), load("wp_T5_DNN")
 
 
 def bins(pt, eta):
@@ -76,8 +86,10 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--model", required=True)
     ap.add_argument("--retention", type=float, nargs="+", default=[0.8, 0.9, 0.95, 0.97, 0.98, 0.99])
+    ap.add_argument("--ref-run", action="append", default=[], help="NAME=glob, ntuples of the reference version")
+    ap.add_argument("--fakes", type=float, nargs="+", default=[1.2, 1.0, 0.8], help="times the reference fakes")
     ap.add_argument("--common-h", default=os.path.join(HERE, "../../../interface/alpaka/Common.h"))
-    ap.add_argument("--export", help="table key to export, e.g. pdisp0.9")
+    ap.add_argument("--export", help="table key to export, e.g. pdisp0.9 or fakes1.0")
     ap.add_argument("--out", required=True)
     ap.add_argument("--md", help="also write a markdown record of all tables and kept fractions")
     a = ap.parse_args()
@@ -85,7 +97,7 @@ def main():
     ck = torch.load(a.model, map_location="cpu", weights_only=False)
     targs, names = ck["args"], ck["feature_names"]
     mu, sd = np.array(ck["mean"]), np.array(ck["std"])
-    labs = dict(x.split("=", 1) for x in targs["lab"])
+    labs, refs = dict(x.split("=", 1) for x in targs["lab"]), dict(x.split("=", 1) for x in a.ref_run)
     rng = np.random.default_rng(targs["seed"])
     model = torch.nn.Sequential(torch.nn.Linear(len(names), ck["arch"][1]), torch.nn.ReLU(),
                                 torch.nn.Linear(ck["arch"][1], ck["arch"][2]), torch.nn.ReLU(),
@@ -101,7 +113,10 @@ def main():
         perm = rng.permutation(ev)
         if nm != targs["ref"] and nm != "jet":
             continue
-        held = np.isin(evt, perm[int(0.6 * len(ev)):])
+        held_ev = perm[int(0.6 * len(ev)):]
+        if nm in refs:
+            held_ev, ref_ev = wp5.common_events(pat, held_ev, refs[nm])
+        held = np.isin(evt, held_ev)
         X = t4.build_features(H, f)
         Xm = np.stack([X[n] for n in names], axis=1)
         g = held & np.isfinite(Xm).all(axis=1)
@@ -110,16 +125,29 @@ def main():
                                        dim=1).tolist())
         ptb, eb = bins((f["t4_innerRadius"][g] + f["t4_outerRadius"][g]) * K2RINV1GEV, H[(0, "eta")][g])
         vxy, fake, full = f["t4_sim_vxy"][g], f["t4_isFake"][g] == 1, f["t4_pMatched"][g] > 0.95
-        score = {"pfake": 1.0 - p[:, 0], "pdisp": p[:, 2]}
+        score = {"pfake": 1.0 - p[:, 0], "pdisp": p[:, 2], "fakes": p[:, 2]}
+
+        def classes_of(fake, vxy):
+            c = {"fake": fake, "prompt<0.1": ~fake & (vxy < 0.1)}
+            return c | {f"disp{lo:g}-{hi:g}": ~fake & (vxy >= lo) & (vxy < hi) for lo, hi in VXY_BANDS}
+        classes, R = classes_of(fake, vxy), {}
+        if nm in refs:
+            Hr, fr, evr, _ = t4.load_sample(refs[nm])
+            m, fake_r = np.isin(evr, ref_ev), fr["t4_isFake"] == 1
+            R["reference"] = {c: [int((k & m).sum()), int(classes[c].sum())]
+                              for c, k in classes_of(fake_r, fr["t4_sim_vxy"]).items()}
         if nm == targs["ref"]:
+            if nm in refs:
+                target = wp5.count_bins(fake_r & m, *bins((fr["t4_innerRadius"] + fr["t4_outerRadius"]) * K2RINV1GEV,
+                                                          Hr[(0, "eta")]))
+                for x in a.fakes:
+                    tabs[f"fakes{x}"] = dict(zip(("wp", "n"), wp5.table_at_fakes(p[:, 2], fake, ptb, eb, x * target)))
             for r in a.retention:
                 tabs[f"pdisp{r}"] = dict(zip(("wp", "n"), table(score["pdisp"], full & (vxy >= split), ptb, eb, r)))
                 tabs[f"pfake{r}"] = dict(zip(("wp", "n"), table(score["pfake"], full, ptb, eb, r)))
-        classes = {"fake": fake, "prompt<0.1": ~fake & (vxy < 0.1)}
-        classes.update({f"disp{lo:g}-{hi:g}": ~fake & (vxy >= lo) & (vxy < hi) for lo, hi in VXY_BANDS})
         passes = {"current": f["t4_displacedScore"][g] > cur[ptb, eb]}
         passes.update({k: score[k[:5]] > t["wp"][ptb, eb] for k, t in tabs.items()})
-        R = {k: {c: [int((ps & m).sum()), int(m.sum())] for c, m in classes.items()} for k, ps in passes.items()}
+        R.update({k: {c: [int((ps & m).sum()), int(m.sum())] for c, m in classes.items()} for k, ps in passes.items()})
         res["samples"][nm] = R
         print(f"== {nm} held-out T4s {g.sum()}: kept fraction")
         print(f"{'':12s}" + "".join(f"{c:>14s}" for c in classes))
@@ -129,10 +157,13 @@ def main():
     json.dump(res, open(a.out, "w"), indent=1)
     print("wrote", a.out)
     if a.md:
-        write_md(res, a.md, "T4 DNN working points", "Cut: pass = P(displaced) > kWp[pt][eta]; pdisp<r> keeps the fraction r of fully matched (pMatched > 0.95, i.e. all 8 hits from one simulated particle) displaced (vxy >= 1 cm) T4s per bin; pfake<r> (1 - P(fake), all fully matched T4s) is for comparison only. The fake column uses the standard 75% matching (t4_isFake).", list(tabs))
+        write_md(res, a.md, "T4 DNN working points", "Cut: pass = P(displaced) > kWp[pt][eta]; pdisp<r> keeps the fraction r of fully matched (pMatched > 0.95, i.e. all 8 hits from one simulated particle) displaced (vxy >= 1 cm) T4s per bin; pfake<r> (1 - P(fake), all fully matched T4s) is for comparison only; fakes<x> lets x times the fakes of the reference run pass per bin (row reference: its T4s in the same events, as a fraction of all T4s without the cut). The fake column uses the standard 75% matching (t4_isFake).", list(tabs))
         print("wrote", a.md)
     if a.export:
-        assert a.export.startswith("pdisp"), "the C++ cut is on P(displaced)"
+        assert a.export.startswith(("pdisp", "fakes")), "the C++ cut is on P(displaced)"
+        what = f"keeps {a.export[5:]} of fully matched displaced T4s per bin"
+        if a.export.startswith("fakes"):
+            what = "as many fakes as the previous T4 DNN, per bin"
         sdict = ck["state_dict"]
         W1, b1 = np.array(sdict["0.weight"].double().tolist()), np.array(sdict["0.bias"].double().tolist())
         L = [(W1 / sd, b1 - (W1 * (mu / sd)).sum(axis=1))] + \
@@ -157,7 +188,7 @@ def main():
         t = tabs[a.export]["wp"]
         rows = ",\n          ".join("{" + ", ".join(f"{x:.4f}f" for x in t[i]) + "}" for i in range(2))
         open(base + "_kWp.h", "w").write(
-            f"      // keeps {a.export[5:]} of fully matched displaced T4s per bin\n"
+            f"      // {what}\n"
             f"      HOST_DEVICE_CONSTANT float kWp[kPtBins][kEtaBins] = {{\n          {rows}}};\n")
         print("wrote", base + "_T4NeuralNetworkWeights.h and", base + "_kWp.h; inputs in order:", names)
 

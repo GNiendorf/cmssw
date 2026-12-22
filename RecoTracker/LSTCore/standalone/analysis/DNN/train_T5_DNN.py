@@ -25,7 +25,10 @@ the current weights header, evaluated on the rebuilt inputs, reproduces the writ
 Permutation importance per feature and group is saved; use drop-one-group retrains (several seeds) to check that each
 input earns its place.
 
-Example (2026-09 production model):
+The parent-T3 DNN scores are inputs: after a retraining of the T3 DNN repeat this with the new T3 DNN installed (T5 first,
+then T4 with the new T5 DNN installed), with the working points at the fakes of the previous version (wp_T5_DNN.py --ref-run).
+
+Example (production models of 2026-09 and 2026-12):
   python3 train_T5_DNN.py --lab pu='samples/pu/chunk_*.root' --lab jet='samples/jet/chunk_*.root' \
       --lab gun='samples/gun/chunk_*.root' --share jet=0.25 --share gun=0.02 --flat gun --ref pu --tag sel
 """

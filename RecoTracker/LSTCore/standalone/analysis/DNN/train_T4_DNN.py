@@ -4,7 +4,7 @@ replaces train_T4_DNN.ipynb.
 
 Training samples: a -d build (writes the t4x_* DNN-input branches) with the T4 DNN creation cut in
 runQuadrupletDefaultAlgo (Quadruplet.h, "if (!inference) return false") commented out, run with --t4 --t4dnn; the same
-three samples and shares as for T5. The 2026-09 production model was trained with --no-tier: the extra loss weights
+three samples and shares as for T5. The production models (2026-09, 2026-12) were trained with --no-tier: the extra loss weights
 that the T5 recipe gives displaced true objects on the reference sample (x8 for 1 <= vxy < 5 cm, x16 for vxy >= 5 cm)
 are off, because the T4 population is already mostly displaced.
 Inputs (--groups, all by default = the shipped 33):

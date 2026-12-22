@@ -12,8 +12,13 @@ Printed per sample: kept fraction of fakes / prompt / displaced bands for the cu
 Common.h) and for each new retention. --export writes <out>_T5NeuralNetworkWeights.h (standardisation folded into
 layer 1) and <out>_kWp.h; install both with install_T5_WP.py.
   python3 wp_T5_DNN.py --model models/t5dnn_sel.pt --out wp/sel.json --export 0.95
+With --ref-run (ntuples of the same events made by another version, its T5 cut on) the tables fakes<x> are added: x times
+the fakes of that run per bin. Used when only an input of the network changed (2026-12: the retrained T3 DNN).
+  python3 wp_T5_DNN.py --model models/t5dnn_sel.pt --out wp/sel.json --export fakes1.0 \
+      --ref-run pu='samples/ref/pu/chunk_*.root' --ref-run jet='samples/ref/jet/chunk_*.root'
 """
 import argparse
+import glob
 import importlib.util
 import json
 import os
@@ -43,6 +48,36 @@ def table(p, sel, ptb, etab, ret):
             n[i, j] = m.sum()
             wp[i, j] = np.quantile(p[m], 1.0 - ret) if n[i, j] else 0.0
     return wp, n
+
+
+def table_at_fakes(p, fake, ptb, etab, target):
+    """Per-bin threshold that target (per bin) of the fake rows pass."""
+    wp, n = np.zeros((2, NETA)), np.zeros((2, NETA), int)
+    for i in range(2):
+        for j in range(NETA):
+            v = np.sort(p[fake & (ptb == i) & (etab == j)])[::-1]
+            n[i, j] = min(int(target[i][j]), max(len(v) - 1, 0))
+            wp[i, j] = v[n[i, j]] if len(v) else 0.0
+    return wp, n
+
+
+def count_bins(sel, ptb, etab):
+    return np.array([[(sel & (ptb == i) & (etab == j)).sum() for j in range(NETA)] for i in range(2)])
+
+
+def fingerprints(pattern):
+    """Event id of load_sample -> fingerprint of the simulated tracks (runs with several streams change the order)."""
+    import uproot
+    return {i + ic * 100000: (len(x),) + tuple(np.round(np.array(x[:3].tolist()), 4))
+            for ic, fn in enumerate(sorted(glob.glob(pattern)))
+            for i, x in enumerate(uproot.open(fn)["tree"]["sim_pt"].array())}
+
+
+def common_events(pattern, events, ref_pattern):
+    """The ids among events that the reference run has too, and the ids of these events in the reference run."""
+    new, ref = fingerprints(pattern), {v: k for k, v in fingerprints(ref_pattern).items()}
+    both = [e for e in events if new[e] in ref]
+    return np.array(both), np.array([ref[new[e]] for e in both])
 
 
 def current_table(common_h):
@@ -103,8 +138,10 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--model", required=True)
     ap.add_argument("--retention", type=float, nargs="+", default=[0.9, 0.93, 0.95, 0.97, 0.98, 0.99])
+    ap.add_argument("--ref-run", action="append", default=[], help="NAME=glob, ntuples of the reference version")
+    ap.add_argument("--fakes", type=float, nargs="+", default=[1.2, 1.0, 0.8], help="times the reference fakes")
     ap.add_argument("--common-h", default=os.path.join(HERE, "../../../interface/alpaka/Common.h"))
-    ap.add_argument("--export", type=float, help="write the weights header + the kWp table for this retention")
+    ap.add_argument("--export", help="write the weights header + this kWp table, e.g. 0.95 or fakes1.0")
     ap.add_argument("--out", required=True)
     ap.add_argument("--md", help="also write a markdown record of all tables and kept fractions")
     a = ap.parse_args()
@@ -112,7 +149,7 @@ def main():
     ck = torch.load(a.model, map_location="cpu", weights_only=False)
     targs, names = ck["args"], ck["feature_names"]
     mu, sd = np.array(ck["mean"]), np.array(ck["std"])
-    labs = dict(x.split("=", 1) for x in targs["lab"])
+    labs, refs = dict(x.split("=", 1) for x in targs["lab"]), dict(x.split("=", 1) for x in a.ref_run)
     rng = np.random.default_rng(targs["seed"])
     model = torch.nn.Sequential(torch.nn.Linear(len(names), ck["arch"][1]), torch.nn.ReLU(),
                                 torch.nn.Linear(ck["arch"][1], ck["arch"][2]), torch.nn.ReLU(),
@@ -128,7 +165,10 @@ def main():
         perm = rng.permutation(ev)
         if nm != targs["ref"] and nm != "jet":
             continue
-        held = np.isin(evt, perm[int(0.6 * len(ev)):])
+        held_ev = perm[int(0.6 * len(ev)):]
+        if nm in refs:
+            held_ev, ref_ev = common_events(pat, held_ev, refs[nm])
+        held = np.isin(evt, held_ev)
         X = tr.build_features(H, f)
         Xm = np.stack([X[n] for n in names], axis=1)
         g = held & np.isfinite(Xm).all(axis=1)
@@ -138,14 +178,26 @@ def main():
         score = 1.0 - p[:, 0]
         ptb, eb = bins(f["t5_innerRadius"][g] * K2RINV1GEV2, H[(0, "eta")][g])
         vxy, fake, full = f["t5_sim_vxy"][g], f["t5_isFake"][g] == 1, f["t5_pMatched"][g] > 0.95
+
+        def classes_of(fake, vxy):
+            c = {"fake": fake, "prompt": ~fake & (vxy < split)}
+            return c | {f"disp{lo:g}-{hi:g}": ~fake & (vxy >= lo) & (vxy < hi) for lo, hi in VXY_BANDS}
+        classes, R = classes_of(fake, vxy), {}
+        if nm in refs:
+            Hr, fr, evr, _ = tr.load_sample(refs[nm])
+            m, fake_r = np.isin(evr, ref_ev), fr["t5_isFake"] == 1
+            R["reference"] = {c: [int((k & m).sum()), int(classes[c].sum())]
+                              for c, k in classes_of(fake_r, fr["t5_sim_vxy"]).items()}
         if nm == targs["ref"]:
             for r in a.retention:
-                tabs[r] = dict(zip(("wp", "n"), table(score, full, ptb, eb, r)))
-        classes = {"fake": fake, "prompt": ~fake & (vxy < split)}
-        classes.update({f"disp{lo:g}-{hi:g}": ~fake & (vxy >= lo) & (vxy < hi) for lo, hi in VXY_BANDS})
+                tabs[str(r)] = dict(zip(("wp", "n"), table(score, full, ptb, eb, r)))
+            if nm in refs:
+                target = count_bins(fake_r & m, *bins(fr["t5_innerRadius"] * K2RINV1GEV2, Hr[(0, "eta")]))
+                for x in a.fakes:
+                    tabs[f"fakes{x}"] = dict(zip(("wp", "n"), table_at_fakes(score, fake, ptb, eb, x * target)))
         passes = {"current": f["t5_dnnScore"][g] > cur[ptb, eb]}
-        passes.update({f"new_{r}": score > tabs[r]["wp"][ptb, eb] for r in a.retention})
-        R = {k: {c: [int((ps & m).sum()), int(m.sum())] for c, m in classes.items()} for k, ps in passes.items()}
+        passes.update({f"new_{r}": score > t["wp"][ptb, eb] for r, t in tabs.items()})
+        R.update({k: {c: [int((ps & m).sum()), int(m.sum())] for c, m in classes.items()} for k, ps in passes.items()})
         res["samples"][nm] = R
         print(f"== {nm} held-out T5s {g.sum()}: kept fraction")
         print(f"{'':12s}" + "".join(f"{c:>14s}" for c in classes))
@@ -155,15 +207,18 @@ def main():
     json.dump(res, open(a.out, "w"), indent=1)
     print("wrote", a.out)
     if a.md:
-        write_md(res, a.md, "T5 DNN working points", "Cut: pass = 1 - P(fake) > kWp[pt][eta]; a table with retention r keeps the fraction r of fully matched (pMatched > 0.95, i.e. all 10 hits from one simulated particle) T5s per bin. The fake column uses the standard 75% matching (t5_isFake).", [str(float(r)) for r in a.retention])
+        write_md(res, a.md, "T5 DNN working points", "Cut: pass = 1 - P(fake) > kWp[pt][eta]; a table with retention r keeps the fraction r of fully matched (pMatched > 0.95, i.e. all 10 hits from one simulated particle) T5s per bin; a table fakes<x> lets x times the fakes of the reference run pass per bin (row reference: its T5s in the same events, as a fraction of all T5s without the cut). The fake column uses the standard 75% matching (t5_isFake).", list(tabs), counted="Rows per bin (the statistics of the threshold)")
         print("wrote", a.md)
     if a.export:
         base = os.path.splitext(a.out)[0]
         write_header(ck, base + "_T5NeuralNetworkWeights.h", "T5")
         t = tabs[a.export]["wp"]
         rows = ",\n          ".join("{" + ", ".join(f"{x:.4f}f" for x in t[i]) + "}" for i in range(2))
+        what = f"keeps {a.export} of fully matched T5s per bin"
+        if a.export.startswith("fakes"):
+            what = "as many fakes as the previous T5 DNN, per bin"
         open(base + "_kWp.h", "w").write(
-            f"      // keeps {a.export} of fully matched T5s per bin\n"
+            f"      // {what}\n"
             f"      HOST_DEVICE_CONSTANT float kWp[kPtBins][kEtaBins] = {{\n          {rows}}};\n")
         print("wrote", base + "_T5NeuralNetworkWeights.h and", base + "_kWp.h; inputs in order:", names)
 
