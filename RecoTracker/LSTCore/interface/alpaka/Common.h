@@ -102,6 +102,8 @@ namespace ALPAKA_ACCELERATOR_NAMESPACE::lst {
       HOST_DEVICE_CONSTANT float kEta_norm = 2.5f;
       HOST_DEVICE_CONSTANT float kZ_max = 224.149505f;
       HOST_DEVICE_CONSTANT float kR_max = 98.932365f;
+      HOST_DEVICE_CONSTANT float kRzResidual_norm = 0.1f;  // cm, order of the PS z resolution
+      HOST_DEVICE_CONSTANT float kLogDcaMax = 1.4913617f;  // log10(1 + 30 cm)
       HOST_DEVICE_CONSTANT unsigned int kOutputFeatures = 3;
       // Extra DNN inputs computed from the candidate's MDs
       struct ExtraFeatures {
@@ -110,12 +112,10 @@ namespace ALPAKA_ACCELERATOR_NAMESPACE::lst {
         float nMDMod[3];   // MDs in the module of each MD
         float dcaXY;       // dcaXY of the circle through the anchors
       };
-      HOST_DEVICE_CONSTANT float kWp_prompt[kPtBins][kEtaBins] = {
-          {0.4957f, 0.5052f, 0.5201f, 0.5340f, 0.4275f, 0.4708f, 0.4890f, 0.4932f, 0.5400f, 0.5449f},
-          {0.0302f, 0.0415f, 0.0994f, 0.1791f, 0.1960f, 0.2467f, 0.3227f, 0.3242f, 0.2367f, 0.2187f}};
-      HOST_DEVICE_CONSTANT float kWp_displaced[kPtBins][kEtaBins] = {
-          {0.0334f, 0.0504f, 0.0748f, 0.0994f, 0.1128f, 0.1123f, 0.1118f, 0.1525f, 0.1867f, 0.1847f},
-          {0.0091f, 0.0075f, 0.0350f, 0.0213f, 0.0435f, 0.0676f, 0.1957f, 0.1649f, 0.1080f, 0.1046f}};
+      // smallest prompt + displaced score of a T3
+      HOST_DEVICE_CONSTANT float kWp[kPtBins][kEtaBins] = {
+          {1.07e-04f, 1.00e-04f, 1.43e-04f, 2.68e-04f, 4.14e-04f, 3.61e-04f, 1.64e-04f, 1.38e-04f, 1.24e-04f, 8.39e-05f},
+          {3.57e-04f, 3.22e-04f, 1.11e-03f, 1.13e-03f, 1.77e-03f, 2.49e-03f, 9.36e-03f, 5.69e-03f, 1.67e-03f, 7.27e-04f}};
     }  // namespace t3dnn
 
     namespace t5dnn {
