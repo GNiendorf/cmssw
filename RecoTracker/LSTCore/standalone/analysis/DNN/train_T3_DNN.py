@@ -7,17 +7,19 @@ runTripletConstraintsAndAlgo (Triplet.h, "if (!inference)  // T3-building cut") 
 100-event chunks, on the three samples of the T5 recipe.
 Recipe, where it differs from the T5 one: the classes keep their natural ratio (--natural-weights --no-tier), because
 the T3 scores also rank single T3s against a background far larger than the signal; true T3s of particles below the
-pT that LST can reconstruct are dropped (--min-true-pt); the epoch is chosen on the weighted validation loss.
+pT that LST can reconstruct are dropped (--min-true-pt); T3s that no track candidate uses count more (--leftover-weight),
+because the same scores select T3s as track candidates; the epoch is chosen on the weighted validation loss.
 Inputs (--groups, all by default = the order of t3dnn::runInference):
     base    = the 14 inputs of the first T3 DNN: anchor-hit eta/phi/z/r and deltas, log10 radius, betaIn
     mddir   = MD-direction log-likelihood of each of the three MDs
     rz      = r-z residual of the middle anchor hit (asinh)
     density = MDs in the module of each MD (log10(1 + x))
+    dca     = dcaXY of the circle through the anchor hits (log10(1 + x), saturated like the T5 input)
 The script checks that the current weights header, evaluated on the rebuilt inputs, reproduces the written T3 scores
 (build with -ffp-contract=off -fno-fast-math for this check to pass at its tolerance).
   python3 train_T3_DNN.py --lab pu='samples_t3/pu/chunk_*.root' --lab jet='samples_t3/jet/chunk_*.root' \
       --lab gun='samples_t3/gun/chunk_*.root' --share jet=0.25 --share gun=0.02 --flat gun --ref pu --no-tier \
-      --natural-weights --min-true-pt 0.85 --select loss --tag sel
+      --natural-weights --min-true-pt 0.85 --leftover-weight 10 --select loss --epochs 60 --batch 32768 --tag sel
 """
 import glob
 import importlib.util
@@ -34,6 +36,8 @@ spec.loader.exec_module(tr)
 
 KETA_NORM, KPHI_NORM, KZ_MAX, KR_MAX = 2.5, math.pi, 224.149505, 98.932365  # dnn::t3dnn constants (Common.h)
 KRZ_NORM = 0.1  # dnn::t3dnn::kRzResidual_norm
+KLOG_DCA_MAX = 1.4913617  # log10(1 + 30 cm), dnn::t3dnn::kLogDcaMax
+MAX_HITS_IN_TCS = 1  # a T3 left over by the track candidates may share this many hits with them
 K2RINV1GEV = 2.99792458e-3 * 3.8 / 2  # k2Rinv1GeVf
 MATCH_FRAC = 0.75  # a T3 is true if more than this fraction of its hits comes from one simulated track
 GROUPS = {
@@ -42,6 +46,7 @@ GROUPS = {
     "mddir": ["mdDirW0", "mdDirW1", "mdDirW2"],
     "rz": ["asinh_rzResidual"],
     "density": ["log1p_nMDMod0", "log1p_nMDMod1", "log1p_nMDMod2"],
+    "dca": ["log1p_dcaXY"],
 }
 SHIPPED = [n for g in GROUPS.values() for n in g]  # input order of t3dnn::runInference
 
@@ -52,7 +57,8 @@ def load_sample(pattern):
     files = sorted(glob.glob(pattern))
     assert files, f"no files for {pattern}"
     t3b = ["t3_radius", "t3_betaIn", "t3_pMatched", "t3_sim_pt", "t3_sim_vxy", "t3_fakeScore", "t3_promptScore",
-           "t3_displacedScore", "t3x_rzResidual"] + [f"t3x_{n}{i}" for n in ("mdDirW", "nMDMod") for i in range(3)]
+           "t3_displacedScore", "t3_nHitsInTCs", "t3x_rzResidual", "t3x_dcaXY"]
+    t3b += [f"t3x_{n}{i}" for n in ("mdDirW", "nMDMod") for i in range(3)]
     hb = [f"t3_anchor_{i}_{p}" for i in range(3) for p in ("eta", "phi", "z", "r")]
     cols, prov = [], []
     for ic, fn in enumerate(files):
@@ -67,6 +73,7 @@ def load_sample(pattern):
     H = {(i, p): f.pop(f"t3_anchor_{i}_{p}") for i in range(3) for p in ("eta", "phi", "z", "r")}
     f["t3_isFake"] = (f["t3_pMatched"] <= MATCH_FRAC).astype(np.int8)
     f["t3_pt"] = f["t3_radius"] * K2RINV1GEV * 2
+    f["t3_isLeftover"] = f["t3_nHitsInTCs"] <= MAX_HITS_IN_TCS
     return H, f, np.concatenate([c[1] for c in cols]), prov
 
 
@@ -91,6 +98,7 @@ def build_features(H, f):
         X[f"mdDirW{i}"] = f[f"t3x_mdDirW{i}"]
         X[f"log1p_nMDMod{i}"] = np.log10(1.0 + f[f"t3x_nMDMod{i}"])
     X["asinh_rzResidual"] = np.arcsinh(f["t3x_rzResidual"] / KRZ_NORM)
+    X["log1p_dcaXY"] = np.minimum(np.log10(1.0 + f["t3x_dcaXY"]), KLOG_DCA_MAX)
     return X
 
 

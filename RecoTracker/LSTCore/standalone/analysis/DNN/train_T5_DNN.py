@@ -174,6 +174,8 @@ def main(spec=None):
     ap.add_argument("--natural-weights", action="store_true", help="keep the class ratio of each sample (trues weight 1)")
     ap.add_argument("--min-true-pt", type=float, default=0.0,
                     help="drop true rows of particles below this pT [GeV] (needs the sim_pt branch)")
+    ap.add_argument("--leftover-weight", type=float, default=1.0,
+                    help="weight factor of the objects that no track candidate uses (needs the isLeftover column)")
     ap.add_argument("--select", choices=["auc", "loss"], default="auc",
                     help="model selection: smallest AUC over the samples, or the weighted val loss of the ref sample")
     ap.add_argument("--epochs", type=int, default=300)
@@ -230,6 +232,8 @@ def main(spec=None):
         part[np.isin(evt, perm[ntr + nva:])] = 2
         S[nm] = dict(X=Xm[good], y=y[good], vxy=vxy[good], part=part[good], evt=evt[good], prov=prov,
                      pt=f[P + "pt"][good])
+        if a.leftover_weight != 1:
+            S[nm]["leftover"] = f[P + "isLeftover"][good]
         c = np.bincount(S[nm]["y"], minlength=3)
         log(f"  {nm}: rows {len(S[nm]['y'])} (fake {c[0]}, prompt {c[1]}, displaced {c[2]}), events {len(ev)}")
 
@@ -246,6 +250,8 @@ def main(spec=None):
                 d = s["y"] == 2
                 w[d & (s["vxy"] < 5.0)] *= 8.0
                 w[d & (s["vxy"] >= 5.0)] *= 16.0
+        if a.leftover_weight != 1:
+            w[s["leftover"]] *= a.leftover_weight
         W[nm] = w
     wref = W[a.ref][S[a.ref]["part"] == 0].sum()
     sum_sh = sum(shares.values())

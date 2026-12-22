@@ -130,6 +130,7 @@ void createT3DNNBranches() {
   ana.tx->createBranch<std::vector<float>>("t3_fakeScore");
   ana.tx->createBranch<std::vector<float>>("t3_promptScore");
   ana.tx->createBranch<std::vector<float>>("t3_displacedScore");
+  ana.tx->createBranch<std::vector<int>>("t3_nHitsInTCs");
   ana.tx->createBranch<std::vector<float>>("t3_pMatched");
   ana.tx->createBranch<std::vector<float>>("t3_sim_pt");
   ana.tx->createBranch<std::vector<float>>("t3_sim_vxy");
@@ -137,6 +138,7 @@ void createT3DNNBranches() {
   // T3 DNN inputs (analysis/DNN/train_T3_DNN.py)
   ana.tx->createBranch<std::vector<float>>("t3_betaIn");
   ana.tx->createBranch<std::vector<float>>("t3x_rzResidual");
+  ana.tx->createBranch<std::vector<float>>("t3x_dcaXY");
   for (unsigned int i = 0; i < Params_T3::kLayers; ++i) {
     ana.tx->createBranch<std::vector<float>>("t3x_mdDirW" + std::to_string(i));
     ana.tx->createBranch<std::vector<float>>("t3x_nMDMod" + std::to_string(i));
@@ -2627,18 +2629,16 @@ void setOccupancyBranches(LSTEvent* event) {
 
 //________________________________________________________________________________________________________________________________
 void fillT3DNNBranches(LSTEvent* event, unsigned int iT3) {
-  auto const& hitsBase = event->getInput().hits();
+  auto const& miniDoublets = event->getMiniDoublets<MiniDoubletsSoA>();
 
-  auto hitIdx = getHitsFromT3(event, iT3);
+  // The stored values, as the T3 DNN reads them
+  auto const mdIdx = getMDsFromT3(event, iT3);
   for (unsigned int i = 0; i < Params_T3::kLayers; ++i) {
-    const unsigned int anchorHit = hitIdx[2 * i];
-    const lst_math::Hit hitObj(hitsBase.xs()[anchorHit], hitsBase.ys()[anchorHit], hitsBase.zs()[anchorHit]);
-
     std::string prefix = "t3_anchor_" + std::to_string(i);
-    ana.tx->pushbackToBranch<float>(prefix + "_r", hitObj.rt());
-    ana.tx->pushbackToBranch<float>(prefix + "_z", hitsBase.zs()[anchorHit]);
-    ana.tx->pushbackToBranch<float>(prefix + "_eta", hitObj.eta());
-    ana.tx->pushbackToBranch<float>(prefix + "_phi", hitObj.phi());
+    ana.tx->pushbackToBranch<float>(prefix + "_r", miniDoublets.anchorRt()[mdIdx[i]]);
+    ana.tx->pushbackToBranch<float>(prefix + "_z", miniDoublets.anchorZ()[mdIdx[i]]);
+    ana.tx->pushbackToBranch<float>(prefix + "_eta", miniDoublets.anchorEta()[mdIdx[i]]);
+    ana.tx->pushbackToBranch<float>(prefix + "_phi", miniDoublets.anchorPhi()[mdIdx[i]]);
   }
 }
 
@@ -2747,6 +2747,15 @@ void setT3DNNBranches(LSTEvent* event, float matchfrac) {
   auto const& tripletsOccupancy = event->getTriplets<TripletsOccupancySoA>();
   auto const& ranges = event->getRanges();
 
+  // Outer tracker hits of the track candidates
+  auto const& trackCandidatesBase = event->getTrackCandidatesBase();
+  std::vector<bool> hitInTC(event->getInput().hits().metadata().size(), false);
+  for (unsigned int iTC = 0; iTC < trackCandidatesBase.nTrackCandidates(); ++iTC)
+    for (int layerSlot = Params_TC::kPixelLayerSlots; layerSlot < Params_TC::kLayers; ++layerSlot)
+      for (unsigned int hit : trackCandidatesBase.hitIndices()[iTC][layerSlot])
+        if (hit != lst::kTCEmptyHitIdx)
+          hitInTC[hit] = true;
+
   unsigned int nRanges = tripletsOccupancy.metadata().size();
   for (unsigned int lowerModuleIdx = 0; lowerModuleIdx < nRanges; ++lowerModuleIdx) {
     unsigned int nTriplets = tripletsOccupancy.nTriplets()[lowerModuleIdx];
@@ -2768,9 +2777,13 @@ void setT3DNNBranches(LSTEvent* event, float matchfrac) {
       ana.tx->pushbackToBranch<float>("t3_promptScore", triplets.promptScore()[tripletIndex]);
       ana.tx->pushbackToBranch<float>("t3_displacedScore", triplets.displacedScore()[tripletIndex]);
       ana.tx->pushbackToBranch<float>("t3_pMatched", percent_matched);
+      const auto t3Hits = getHitsFromT3(event, tripletIndex);
+      ana.tx->pushbackToBranch<int>(
+          "t3_nHitsInTCs", std::count_if(t3Hits.begin(), t3Hits.end(), [&](unsigned int hit) { return hitInTC[hit]; }));
 #ifdef CUT_VALUE_DEBUG
       ana.tx->pushbackToBranch<float>("t3_betaIn", __H2F(triplets.betaIn()[tripletIndex]));
       ana.tx->pushbackToBranch<float>("t3x_rzResidual", triplets.rzResidual()[tripletIndex]);
+      ana.tx->pushbackToBranch<float>("t3x_dcaXY", triplets.dcaXY()[tripletIndex]);
       for (unsigned int i = 0; i < Params_T3::kLayers; ++i) {
         ana.tx->pushbackToBranch<float>("t3x_mdDirW" + std::to_string(i), triplets.mdDirW()[tripletIndex][i]);
         ana.tx->pushbackToBranch<float>("t3x_nMDMod" + std::to_string(i), triplets.nMDMod()[tripletIndex][i]);

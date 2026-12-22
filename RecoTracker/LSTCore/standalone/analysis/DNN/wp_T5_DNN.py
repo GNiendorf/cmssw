@@ -52,7 +52,7 @@ def current_table(common_h):
     return np.array([float(v) for v in re.findall(r"-?[0-9]*\.?[0-9]+", m.group(1))]).reshape(2, NETA)
 
 
-def write_md(res, path, title, cut_text, keys):
+def write_md(res, path, title, cut_text, keys, fmt=".4f", counted="Fully matched rows per bin (the quantile statistics)"):
     """Markdown record of a WP derivation: every table (paste-ready kWp, per-bin row counts) and the held-out kept
     fractions of every rule (current cut and each table) per sample, as the notebooks' printouts used to keep."""
     L = [f"# {title}", "", f"Model: `{res['model']}`", "", cut_text, "",
@@ -67,9 +67,9 @@ def write_md(res, path, title, cut_text, keys):
     L += ["## Tables", ""]
     for k in keys:
         t = res["tables"][k]
-        rows = ",\n    ".join("{" + ", ".join(f"{x:.4f}f" for x in r) + "}" for r in t["wp"])
+        rows = ",\n    ".join("{" + ", ".join(f"{x:{fmt}}f" for x in r) + "}" for r in t["wp"])
         L += [f"### {k}", "", "```cpp", f"HOST_DEVICE_CONSTANT float kWp[kPtBins][kEtaBins] = {{\n    {rows}}};", "```",
-              "", "Fully matched rows per bin (the quantile statistics): " +
+              "", counted + ": " +
               " / ".join(",".join(str(int(x)) for x in r) for r in t["n"]), ""]
     open(path, "w").write("\n".join(L) + "\n")
 

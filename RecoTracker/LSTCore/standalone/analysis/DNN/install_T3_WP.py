@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Install a T3 DNN exported by wp_T3_DNN.py --export: copy the weights header to src/alpaka/T3NeuralNetworkWeights.h
 and replace the kWp table (with its comment line) in namespace t3dnn of interface/alpaka/Common.h.
-  python3 install_T3_WP.py --weights wp/t3sel_T3NeuralNetworkWeights.h --table wp/t3sel_kWp.h"""
+  python3 install_T3_WP.py --weights wp/sel_T3NeuralNetworkWeights.h --table wp/sel_kWp.h"""
 import argparse
 import os
 import re

@@ -116,6 +116,7 @@ namespace ALPAKA_ACCELERATOR_NAMESPACE::lst {
       triplets.nMDMod()[tripletIndex][i] = t3Feat.nMDMod[i];
     }
     triplets.rzResidual()[tripletIndex] = t3Feat.rzResidual;
+    triplets.dcaXY()[tripletIndex] = t3Feat.dcaXY;
 #endif
 
     triplets.fakeScore()[tripletIndex] = t3Scores[0];
@@ -512,6 +513,7 @@ namespace ALPAKA_ACCELERATOR_NAMESPACE::lst {
       feat.nMDMod[i] = mdOccupancy.nMDs()[lm[i]];
     }
     feat.rzResidual = (hits.z1 < 0.f) ? -rzResidual : rzResidual;
+    feat.dcaXY = alpaka::math::abs(acc, alpaka::math::sqrt(acc, cx * cx + cy * cy) - radiusAtFirstAnchor);
     return feat;
   }
 
@@ -1108,6 +1110,7 @@ namespace ALPAKA_ACCELERATOR_NAMESPACE::lst {
           triplets.betaInCut()[dst] = looseTriplets.betaInCut()[src];
           triplets.mdDirW()[dst] = looseTriplets.mdDirW()[src];
           triplets.rzResidual()[dst] = looseTriplets.rzResidual()[src];
+          triplets.dcaXY()[dst] = looseTriplets.dcaXY()[src];
           triplets.nMDMod()[dst] = looseTriplets.nMDMod()[src];
 #endif
 

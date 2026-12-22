@@ -1,18 +1,18 @@
 #!/usr/bin/env python3
 """Creation working point and weights header for a T3 DNN trained by train_T3_DNN.py.
 
-The T3 creation cut (t3dnn::runInference) is one per-bin table on 1 - P(fake): pass = 1 - P(fake) > kWp[pt][eta],
-pt bin = (radius * k2Rinv1GeVf * 2 > 5 GeV), eta bin = 0.25-wide on |eta| of the first anchor hit (last bin open).
-A table with retention r keeps the fraction r of the matched T3s (particle pT > 0.9 GeV) per bin, derived on the
-held-out (val + test) events of the reference sample of the training split. The retention is chosen on the deployed
-efficiency / fake / duplicate rates and time; the kept fractions printed here orient only.
+The T3 creation cut (t3dnn::runInference) is one per-bin table on the true-T3 score:
+pass = P(prompt) + P(displaced) > kWp[pt][eta], pt bin = (radius * k2Rinv1GeVf * 2 > 5 GeV), eta bin = 0.25-wide on |eta| of the first anchor hit (last bin open).
+A table with fake fraction x keeps, per bin, x times the fakes that pass the current T3 DNN (scores of the training
+ntuple, cut of Common.h), derived on the held-out (val + test) events of the reference sample of the training split.
 --export writes <out>_T3NeuralNetworkWeights.h and <out>_kWp.h; install both with install_T3_WP.py.
-  python3 wp_T3_DNN.py --model models/t3dnn_sel.pt --out wp/sel.json --export 0.995
+  python3 wp_T3_DNN.py --model models/t3dnn_sel.pt --out wp/sel.json --export 1.0
 """
 import argparse
 import importlib.util
 import json
 import os
+import re
 
 import numpy as np
 
@@ -31,11 +31,35 @@ VXY_BANDS = [(1.0, 5.0), (5.0, 25.0), (25.0, 1e9)]
 MIN_PT = 0.9  # the efficiency denominator
 
 
+def pass_current(common_h, scores, ptb, eb):
+    """Decision of the current T3 DNN: one table on P(prompt) + P(displaced), or one on P(prompt) and one on P(displaced)."""
+    s = open(common_h).read()
+    s = s[s.index("namespace t3dnn"):s.index("}  // namespace t3dnn")]
+    t = {n: np.array([float(v) for v in re.findall(r"[\d.e+-]+(?=f)", b)]).reshape(2, 10)
+         for n, b in re.findall(r"(kWp\w*)\[kPtBins\]\[kEtaBins\] = (\{.*?\});", s, re.S)}
+    if "kWp" in t:
+        return scores[:, 1] + scores[:, 2] > t["kWp"][ptb, eb]
+    return (scores[:, 1] > t["kWp_prompt"][ptb, eb]) | (scores[:, 2] > t["kWp_displaced"][ptb, eb])
+
+
+def table_at_fakes(score, fake, current, ptb, eb, x):
+    """Per bin the cut with x times the fakes of the current DNN."""
+    wp, n = np.zeros((2, 10)), np.zeros((2, 10), int)
+    for i in range(2):
+        for j in range(10):
+            b = fake & (ptb == i) & (eb == j)
+            v = np.sort(score[b])[::-1]
+            n[i, j] = int(x * (current & b).sum())
+            wp[i, j] = v[min(n[i, j], len(v) - 1)]
+    return wp, n
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--model", required=True)
-    ap.add_argument("--retention", type=float, nargs="+", default=[0.98, 0.99, 0.995, 0.997, 0.998, 0.999])
-    ap.add_argument("--export", type=float, help="write the weights header + the kWp table for this retention")
+    ap.add_argument("--fakes", type=float, nargs="+", default=[1.0, 0.9, 0.8, 0.7], help="times the current fakes")
+    ap.add_argument("--common-h", default=os.path.join(HERE, "../../../interface/alpaka/Common.h"))
+    ap.add_argument("--export", type=float, help="write the weights header + the kWp table for this fake fraction")
     ap.add_argument("--out", required=True)
     ap.add_argument("--md", help="also write a markdown record of all tables and kept fractions")
     a = ap.parse_args()
@@ -49,7 +73,7 @@ def main():
                                 torch.nn.Linear(ck["arch"][2], 3))
     model.load_state_dict(ck["state_dict"])
     model.eval()
-    res, tabs = dict(model=a.model, retention=a.retention, samples={}), {}
+    res, tabs = dict(model=a.model, fakes=a.fakes, samples={}), {}
     for nm, pat in (x.split("=", 1) for x in targs["lab"]):  # same order and rng draws as the training split
         H, f, evt, _ = t3.load_sample(pat)
         ev = np.unique(evt)
@@ -61,15 +85,18 @@ def main():
         g = np.isin(evt, perm[int(0.6 * len(ev)):]) & np.isfinite(Xm).all(axis=1)
         with torch.no_grad():
             p = torch.softmax(model(torch.tensor(np.ascontiguousarray(((Xm[g] - mu) / sd).astype(np.float32)))), dim=1)
-        score = 1.0 - np.array(p[:, 0].tolist())
+        score = np.array((p[:, 1] + p[:, 2]).tolist())
         ptb, eb = wp5.bins(f["t3_pt"][g], H[(0, "eta")][g])
         vxy, fake, sig = f["t3_sim_vxy"][g], f["t3_isFake"][g] == 1, f["t3_sim_pt"][g] > MIN_PT
+        old = np.stack([f["t3_fakeScore"], f["t3_promptScore"], f["t3_displacedScore"]], axis=1)[g]
+        cur = pass_current(a.common_h, old, ptb, eb)
         if nm == targs["ref"]:
-            for r in a.retention:
-                tabs[r] = dict(zip(("wp", "n"), wp5.table(score, ~fake & sig, ptb, eb, r)))
+            for x in a.fakes:
+                tabs[x] = dict(zip(("wp", "n"), table_at_fakes(score, fake, cur, ptb, eb, x)))
         classes = {"fake": fake, "prompt": ~fake & sig & (vxy < targs["vxy_split"])}
         classes.update({f"disp{lo:g}-{hi:g}": ~fake & sig & (vxy >= lo) & (vxy < hi) for lo, hi in VXY_BANDS})
-        passes = {f"new_{r}": score > tabs[r]["wp"][ptb, eb] for r in a.retention}
+        passes = {"current": cur}
+        passes.update({f"new_{x}": score > tabs[x]["wp"][ptb, eb] for x in a.fakes})
         R = {k: {c: [int((ps & m).sum()), int(m.sum())] for c, m in classes.items()} for k, ps in passes.items()}
         res["samples"][nm] = R
         print(f"== {nm} held-out T3s {g.sum()}: kept fraction")
@@ -81,15 +108,16 @@ def main():
     print("wrote", a.out)
     if a.md:
         wp5.write_md(res, a.md, "T3 DNN working points",
-                     "Cut: pass = 1 - P(fake) > kWp[pt][eta]; a table with retention r keeps the fraction r of the "
-                     "matched T3s of particles above 0.9 GeV per bin.", [str(float(r)) for r in a.retention])
+                     "Cut: pass = P(prompt) + P(displaced) > kWp[pt][eta]; a table with fake fraction x keeps x times the fakes "
+                     "of the current T3 DNN per bin.", [str(float(x)) for x in a.fakes], ".2e",
+                     "Fakes kept per bin")
         print("wrote", a.md)
     if a.export:
         base = os.path.splitext(a.out)[0]
         wp5.write_header(ck, base + "_T3NeuralNetworkWeights.h", "T3")
-        rows = ",\n          ".join("{" + ", ".join(f"{x:.4f}f" for x in r) + "}" for r in tabs[a.export]["wp"])
+        rows = ",\n          ".join("{" + ", ".join(f"{x:.2e}f" for x in r) + "}" for r in tabs[a.export]["wp"])
         open(base + "_kWp.h", "w").write(
-            f"      // keeps {a.export} of the matched T3s per bin\n"
+            f"      // smallest prompt + displaced score of a T3\n"
             f"      HOST_DEVICE_CONSTANT float kWp[kPtBins][kEtaBins] = {{\n          {rows}}};\n")
         print("wrote", base + "_T3NeuralNetworkWeights.h and", base + "_kWp.h; inputs in order:", names)
 

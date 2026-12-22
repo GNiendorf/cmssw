@@ -108,6 +108,7 @@ namespace ALPAKA_ACCELERATOR_NAMESPACE::lst {
         float mdDirW[3];   // MD direction log-likelihood of each MD
         float rzResidual;  // z of the middle MD relative to the r-z line through the other two (positive: away from 0)
         float nMDMod[3];   // MDs in the module of each MD
+        float dcaXY;       // dcaXY of the circle through the anchors
       };
       HOST_DEVICE_CONSTANT float kWp_prompt[kPtBins][kEtaBins] = {
           {0.4957f, 0.5052f, 0.5201f, 0.5340f, 0.4275f, 0.4708f, 0.4890f, 0.4932f, 0.5400f, 0.5449f},

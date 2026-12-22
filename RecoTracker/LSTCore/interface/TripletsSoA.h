@@ -25,6 +25,7 @@ namespace lst {
                       SOA_COLUMN(Params_T3::ArrayFxLayers, mdDirW),  // T3 DNN extra inputs: MD direction of each MD
                       SOA_COLUMN(float, rzResidual),                 // z of the middle MD relative to the r-z line
                       SOA_COLUMN(Params_T3::ArrayFxLayers, nMDMod),  // MDs in the module of each MD
+                      SOA_COLUMN(float, dcaXY),                      // dcaXY of the circle through the anchors
 #endif
                       SOA_COLUMN(bool, partOfPT5),  // is it used in a pT5
                       SOA_COLUMN(bool, partOfT5),   // is it used in a T5
@@ -101,6 +102,7 @@ namespace lst {
                       SOA_COLUMN(Params_T3::ArrayFxLayers, mdDirW),  // T3 DNN extra inputs: MD direction of each MD
                       SOA_COLUMN(float, rzResidual),                 // z of the middle MD relative to the r-z line
                       SOA_COLUMN(Params_T3::ArrayFxLayers, nMDMod),  // MDs in the module of each MD
+                      SOA_COLUMN(float, dcaXY),                      // dcaXY of the circle through the anchors
 #endif
                       SOA_COLUMN(uint8_t, flags));
 
