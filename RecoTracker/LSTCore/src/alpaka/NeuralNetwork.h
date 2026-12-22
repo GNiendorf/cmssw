@@ -2,10 +2,12 @@
 #define RecoTracker_LSTCore_src_alpaka_NeuralNetwork_h
 
 #include "FWCore/Utilities/interface/CMSUnrollLoop.h"
+#include "FWCore/Utilities/interface/isFinite.h"
 #include "HeterogeneousCore/AlpakaMath/interface/deltaPhi.h"
 
 #include "RecoTracker/LSTCore/interface/alpaka/Common.h"
 #include "RecoTracker/LSTCore/interface/MiniDoubletsSoA.h"
+#include "RecoTracker/LSTCore/interface/ModulesSoA.h"
 
 #include "T5NeuralNetworkWeights.h"
 #include "T3NeuralNetworkWeights.h"
@@ -60,6 +62,82 @@ namespace ALPAKA_ACCELERATOR_NAMESPACE::lst {
         output[i] += input[j] * weights[j][i];
       }
     }
+  }
+
+  // Length of the arc over a chord of a circle; the chord itself when the circle is degenerate.
+  template <alpaka::concepts::Acc TAcc>
+  ALPAKA_FN_ACC ALPAKA_FN_INLINE float arcLength(TAcc const& acc, const float chord, const float radius) {
+    if (edm::isFinite(radius) && radius > 0.f)
+      return 2.f * radius * alpaka::math::asin(acc, alpaka::math::min(acc, chord / (2.f * radius), 1.f));
+    return chord;
+  }
+
+  // MD direction pull: distance of the outer hit from the tangent of the circle (center cx, cy; slope cotTheta along z)
+  // at the anchor hit, across the strips in the sensor plane. The chord replaces the tangent of a degenerate circle.
+  template <alpaka::concepts::Acc TAcc>
+  ALPAKA_FN_ACC ALPAKA_FN_INLINE float mdDirectionPull(TAcc const& acc,
+                                                       ModulesConst modules,
+                                                       MiniDoubletsConst mds,
+                                                       const uint16_t lowerModuleIndex,
+                                                       const unsigned int mdIndex,
+                                                       const float cx,
+                                                       const float cy,
+                                                       const float chx,
+                                                       const float chy,
+                                                       const float chord,
+                                                       const float cotTheta) {
+    const float ax = mds.anchorX()[mdIndex];
+    const float ay = mds.anchorY()[mdIndex];
+    const float az = mds.anchorZ()[mdIndex];
+    float tx = cy - ay, ty = ax - cx;
+    const float tn = alpaka::math::sqrt(acc, tx * tx + ty * ty);
+    tx /= tn;
+    ty /= tn;
+    if (!edm::isFinite(tx) || !edm::isFinite(ty)) {
+      tx = chx / chord;
+      ty = chy / chord;
+    }
+    if (tx * chx + ty * chy < 0.f) {
+      tx = -tx;
+      ty = -ty;
+    }
+    // t = unit tangent of the circle at the MD anchor (plus cotTheta along z); in the module frame,
+    // u = direction across the strips in the sensor plane, n = sensor normal (tilted barrel via drdz, endcap = z).
+    float ux, uy, nx, ny, nz;
+    if (modules.subdets()[lowerModuleIndex] == Barrel) {
+      const float cphi = alpaka::math::cos(acc, modules.phi()[lowerModuleIndex]);
+      const float sphi = alpaka::math::sin(acc, modules.phi()[lowerModuleIndex]);
+      ux = -sphi;
+      uy = cphi;
+      nx = cphi;
+      ny = sphi;
+      nz = ((az > 0.f) - (az < 0.f)) * modules.drdzs()[lowerModuleIndex];
+    } else {
+      const float slope = modules.dxdys()[lowerModuleIndex];
+      ux = 0.f;
+      uy = 1.f;
+      if (edm::isFinite(slope)) {
+        ux = 1.f / alpaka::math::sqrt(acc, 1.f + slope * slope);
+        uy = slope * ux;
+      }
+      nx = 0.f;
+      ny = 0.f;
+      nz = 1.f;
+    }
+    const float dx = mds.outerX()[mdIndex] - ax;
+    const float dy = mds.outerY()[mdIndex] - ay;
+    const float dz = mds.outerZ()[mdIndex] - az;
+    const float vu = tx * ux + ty * uy;
+    const float vn = tx * nx + ty * ny + cotTheta * nz;
+    const float residual = (dx * ux + dy * uy) - vu * (dx * nx + dy * ny + dz * nz) / vn;
+    const float width = (modules.moduleType()[lowerModuleIndex] == PS) ? kWidthPS : kWidth2S;
+    return alpaka::math::abs(acc, residual) / (width * 0.40824829f);
+  }
+
+  // MD direction log-likelihood of a pull: uniform hit resolution with a floor for the tails.
+  template <alpaka::concepts::Acc TAcc>
+  ALPAKA_FN_ACC ALPAKA_FN_INLINE float mdDirectionWeight(TAcc const& acc, const float pull) {
+    return -alpaka::math::log(acc, alpaka::math::max(acc, 1.f - pull * 0.40824829f, 0.05f));
   }
 
   namespace t3dnn {
