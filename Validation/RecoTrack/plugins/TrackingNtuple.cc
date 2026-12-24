@@ -644,7 +644,18 @@ private:
     std::vector<int> bunchCrossing;
     std::vector<int> event;
     HitSimType type = HitSimType::Unknown;
+    std::vector<std::pair<TrackingParticleRef, float>> withoutSimHit;  // particle, charge fraction
   };
+
+  // Stand-in SimHits at the position of the reconstructed hit, for particles whose SimHits are not in the event
+  void addStandInSimHits(SimHitData& data,
+                         const TrackerGeometry& tracker,
+                         const TrackerTopology& tTopo,
+                         DetId hitId,
+                         const GlobalPoint& pos,
+                         int clusterKey,
+                         HitType hitType,
+                         const TrackingParticleRefKeyToIndex& tpKeyToIndex);
 
   template <typename SimLink>
   SimHitData matchCluster(const OmniClusterRef& cluster,
@@ -710,6 +721,8 @@ private:
   const bool keepEleSimHits_;
   const bool saveSimHitsP3_;
   const bool simHitBySignificance_;
+  const bool simHitsFromDigiLinks_;
+  std::vector<TPHitIndex> standInHits_;
 
   HistoryBase tracer_;
   ParametersDefinerForTP parametersDefiner_;
@@ -1496,6 +1509,7 @@ TrackingNtuple::TrackingNtuple(const edm::ParameterSet& iConfig)
       keepEleSimHits_(iConfig.getUntrackedParameter<bool>("keepEleSimHits")),
       saveSimHitsP3_(iConfig.getUntrackedParameter<bool>("saveSimHitsP3")),
       simHitBySignificance_(iConfig.getUntrackedParameter<bool>("simHitBySignificance")),
+      simHitsFromDigiLinks_(iConfig.getUntrackedParameter<bool>("simHitsFromDigiLinks")),
       parametersDefiner_(iConfig.getUntrackedParameter<edm::InputTag>("beamSpot"), consumesCollector()),
       tok_jets_(consumes<reco::GenJetCollection>(iConfig.getParameter<edm::InputTag>("jetSource"))) {
   if (includeSeeds_) {
@@ -2589,6 +2603,7 @@ void TrackingNtuple::analyze(const edm::Event& iEvent, const edm::EventSetup& iS
 
   //make a list to link TrackingParticles to its simhits
   std::vector<TPHitIndex> tpHitList;
+  standInHits_.clear();
 
   // Count the number of reco cluster per TP
 
@@ -2771,6 +2786,7 @@ void TrackingNtuple::analyze(const edm::Event& iEvent, const edm::EventSetup& iS
 
   //tracking particles
   //sort association maps with simHits
+  tpHitList.insert(tpHitList.end(), standInHits_.begin(), standInHits_.end());
   std::sort(tpHitList.begin(), tpHitList.end(), tpHitIndexListLessSort);
   fillTrackingParticles(
       iEvent, iSetup, trackRefs, bs, tpCollection, tvKeyToIndex, associatorByHits, tpHitList, tpKeyToClusterCount);
@@ -3018,6 +3034,17 @@ TrackingNtuple::SimHitData TrackingNtuple::matchCluster(
         if (foundElectron && !keepEleSimHits_)
           continue;
 
+        if (simHitsFromDigiLinks_ && range.first == range.second) {
+          float fraction = 0;
+          for (const SimTrack& simtrk : trackingParticle->g4Tracks()) {
+            auto found = simTrackIdToChargeFraction.find(simtrk.trackId());
+            if (found != simTrackIdToChargeFraction.end())
+              fraction += found->second;
+          }
+          ret.withoutSimHit.emplace_back(trackingParticle, fraction);
+          continue;
+        }
+
         auto ex = cms::Exception("LogicError")
                   << "Did not find SimHit for reco hit DetId " << hitId.rawId() << " for TP " << trackingParticle.key()
                   << " bx:event " << bx << ":" << event << " PDGid " << trackingParticle->pdgId() << " q "
@@ -3038,6 +3065,44 @@ TrackingNtuple::SimHitData TrackingNtuple::matchCluster(
   }
 
   return ret;
+}
+
+void TrackingNtuple::addStandInSimHits(SimHitData& data,
+                                       const TrackerGeometry& tracker,
+                                       const TrackerTopology& tTopo,
+                                       DetId hitId,
+                                       const GlobalPoint& pos,
+                                       int clusterKey,
+                                       HitType hitType,
+                                       const TrackingParticleRefKeyToIndex& tpKeyToIndex) {
+  for (const auto& [tp, fraction] : data.withoutSimHit) {
+    const int index = simhit_x.size();
+    if (includeStripHits_)
+      simhit_detId.push_back(tracker, tTopo, hitId);
+    else
+      simhit_detId_phase2.push_back(tracker, tTopo, hitId);
+    simhit_x.push_back(pos.x());
+    simhit_y.push_back(pos.y());
+    simhit_z.push_back(pos.z());
+    if (saveSimHitsP3_) {
+      simhit_px.push_back(tp->px());
+      simhit_py.push_back(tp->py());
+      simhit_pz.push_back(tp->pz());
+    }
+    simhit_particle.push_back(tp->pdgId());
+    simhit_process.push_back(-1);
+    simhit_eloss.push_back(0);
+    simhit_tof.push_back(pos.mag() / 29.979f);
+    simhit_simTrkIdx.push_back(tpKeyToIndex.at(tp.key()));
+    simhit_hitIdx.push_back({clusterKey});
+    simhit_hitType.push_back({static_cast<int>(hitType)});
+    standInHits_.emplace_back(tp.key(), index, simhit_tof.back(), hitId.rawId());
+    data.matchingSimHit.push_back(index);
+    data.chargeFraction.push_back(fraction);
+    data.xySignificance.push_back(1e12);
+    data.bunchCrossing.push_back(tp->eventId().bunchCrossing());
+    data.event.push_back(tp->eventId().event());
+  }
 }
 
 void TrackingNtuple::fillSimHits(const TrackerGeometry& tracker,
@@ -3235,6 +3300,8 @@ void TrackingNtuple::fillPixelHits(const edm::Event& iEvent,
                                              digiSimLink,
                                              simHitRefKeyToIndex,
                                              HitType::Pixel);
+        addStandInSimHits(
+            simHitData, tracker, tTopo, hitId, hit->globalPosition(), key, HitType::Pixel, tpKeyToIndex);
         pix_simHitIdx.push_back(simHitData.matchingSimHit);
         pix_simType.push_back(static_cast<int>(simHitData.type));
         pix_xySignificance.push_back(simHitData.xySignificance);
@@ -3527,6 +3594,8 @@ void TrackingNtuple::fillPhase2OTHits(const edm::Event& iEvent,
                                              digiSimLink,
                                              simHitRefKeyToIndex,
                                              HitType::Phase2OT);
+        addStandInSimHits(
+            simHitData, tracker, tTopo, hitId, hit->globalPosition(), key, HitType::Phase2OT, tpKeyToIndex);
         ph2_xySignificance.push_back(simHitData.xySignificance);
         ph2_simHitIdx.push_back(simHitData.matchingSimHit);
         ph2_simType.push_back(static_cast<int>(simHitData.type));
@@ -3576,7 +3645,10 @@ void TrackingNtuple::fillSeeds(const edm::Event& iEvent,
     const auto& seedStopInfoToken = seedStopInfoTokens_[iColl];
     edm::Handle<std::vector<SeedStopInfo>> seedStopInfoHandle;
     iEvent.getByToken(seedStopInfoToken, seedStopInfoHandle);
-    const auto& seedStopInfos = *seedStopInfoHandle;
+    std::vector<SeedStopInfo> seedStopInfos = *seedStopInfoHandle;
+    // Seeds without a candidate-building step (LST's HLT pixel input): default stop info.
+    if (seedTracks.size() != seedStopInfos.size())
+      seedStopInfos.assign(seedTracks.size(), SeedStopInfo());
     if (seedTracks.size() != seedStopInfos.size()) {
       edm::EDConsumerBase::Labels labels2;
       labelsForToken(seedStopInfoToken, labels2);
@@ -4810,6 +4882,7 @@ void TrackingNtuple::fillDescriptions(edm::ConfigurationDescriptions& descriptio
   desc.addUntracked<bool>("keepEleSimHits", false);
   desc.addUntracked<bool>("saveSimHitsP3", false);
   desc.addUntracked<bool>("simHitBySignificance", false);
+  desc.addUntracked<bool>("simHitsFromDigiLinks", false);
   desc.add<edm::InputTag>("jetSource", edm::InputTag("ak4GenJets"));
   descriptions.add("trackingNtuple", desc);
 }
